@@ -1,0 +1,37 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    command: sh /mosquitto/config/GetPassFromEnv.sh
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto:/mosquitto/config
+    environment:
+      - MQTT_PASS=${MQTT_PASS}
+
+  nodered:
+    build: ./NodeRed
+    ports:
+      - "1880:1880"
+    environment:
+      - MQTT_PASS=${MQTT_PASS}
+    volumes:
+      - ./NodeRed/data:/data
+    depends_on:
+      - broker
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "8080:80"
+    volumes:
+      - db:/dbase
+    environment:
+      - MQTT_PASS=${MQTT_PASS}
+      - OWNER_USER=${OWNER_USER}
+      - OWNER_PASS=${OWNER_PASS}
+    depends_on:
+      - broker
+
+volumes:
+  db:
