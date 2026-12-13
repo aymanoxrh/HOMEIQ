@@ -1,0 +1,854 @@
+[
+    {
+        "id": "8a0ce361242a969e",
+        "type": "tab",
+        "label": "prj cloud rahhaoui&houchi",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "6bf8aa5dd961405a",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "20c3c6b5078616c4",
+            "c4f4e0a5134594cb",
+            "a56aac2156988f2a",
+            "f7bb58652d9982da",
+            "eeb66f5afcaf1159",
+            "64969671e1a2e5ce",
+            "80226c8885a5fec0",
+            "d13e9da2c6df7a52",
+            "dfdd0794c1a63eef"
+        ],
+        "x": 174,
+        "y": 139,
+        "w": 972,
+        "h": 382
+    },
+    {
+        "id": "da1df9e9f5629f29",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "527cb2e25b5cf502",
+            "341e21af62d5b958",
+            "77939cebeadb9b2f",
+            "bc1bdb75d853a49b",
+            "9bdc833d2a56a5e5",
+            "93d2fe10b89bbc90"
+        ],
+        "x": 174,
+        "y": 539,
+        "w": 972,
+        "h": 262
+    },
+    {
+        "id": "5655d9f5da103b53",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "8baa03a2c10d2ea6",
+            "896e02379747c544",
+            "4ea3fbe3aa31f610",
+            "f83d53992d64edc2",
+            "74db99ea6d2cbca2",
+            "c87b282fb11ede0a",
+            "ef52c7197d861efb"
+        ],
+        "x": 174,
+        "y": 819,
+        "w": 972,
+        "h": 262
+    },
+    {
+        "id": "23ff01f61b9881bd",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "1daf4c22fd2dea66",
+            "db6702a8e80b0c53",
+            "e0fedd8132575111"
+        ],
+        "x": 174,
+        "y": 1099,
+        "w": 972,
+        "h": 142
+    },
+    {
+        "id": "c11010509a006a6c",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "d69c081cdf7c7088",
+            "9ccd97615f15159b",
+            "0712b11ee96257db",
+            "e5e169c320b4ea8b",
+            "ceadbe62cc99224d"
+        ],
+        "x": 174,
+        "y": 1259,
+        "w": 972,
+        "h": 262
+    },
+    {
+        "id": "0a2180dfa9833ac8",
+        "type": "group",
+        "z": "8a0ce361242a969e",
+        "style": {
+            "stroke": "#999999",
+            "stroke-opacity": "1",
+            "fill": "none",
+            "fill-opacity": "1",
+            "label": true,
+            "label-position": "nw",
+            "color": "#767676"
+        },
+        "nodes": [
+            "03f46738ffaf44f7",
+            "0609d7f60f2c4477",
+            "08a443380a71a6b4"
+        ],
+        "x": 174,
+        "y": 1539,
+        "w": 972,
+        "h": 142
+    },
+    {
+        "id": "4c126376343cd344",
+        "type": "mqtt-broker",
+        "name": "broker",
+        "broker": "broker",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "527cb2e25b5cf502",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "Mouvement",
+        "topic": "homeiq/couloir/mvt/telemetry",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 310,
+        "y": 660,
+        "wires": [
+            [
+                "341e21af62d5b958"
+            ]
+        ]
+    },
+    {
+        "id": "341e21af62d5b958",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "Presence to light",
+        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ignorer si presence n'est pas un boolean (true/false)\nif (!data || typeof data.presence !== 'boolean') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return null;\n}\n\n// F mode absence, ma kan-ch3loch do automatiquement\nconst mode = flow.get('mode') || 'presence';\nif (mode !== 'presence') {\n    node.status({ fill: 'grey', shape: 'dot', text: 'mode absence (ignore)' });\n    return null;\n}\n\n// Decision + anti-spam\nconst wanted = data.presence ? 'ON' : 'OFF';\nif (flow.get('light') === wanted) {\n    return null;\n}\n\nflow.set('light', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'light ' + wanted });\n\nreturn {\n    payload: {\n        device_id: 'room_light',\n        timestamp: new Date().toISOString(),\n        state: wanted\n    }\n};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 660,
+        "wires": [
+            [
+                "77939cebeadb9b2f",
+                "9bdc833d2a56a5e5"
+            ]
+        ]
+    },
+    {
+        "id": "20c3c6b5078616c4",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "Temperature",
+        "topic": "homeiq/room/temp/telemetry",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 310,
+        "y": 300,
+        "wires": [
+            [
+                "c4f4e0a5134594cb",
+                "f7bb58652d9982da"
+            ]
+        ]
+    },
+    {
+        "id": "c4f4e0a5134594cb",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "Heating hysteresis",
+        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ila kan message na9ess wla machi ra9m, kan-ignorih bla ma y-crashi\nif (!data || typeof data.temperature !== 'number') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return [null, null];\n}\n\n// Qra mode (presence par defaut) w les seuils\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low || 19);\nlet high = Number(s.temp_high || 22);\n\n// F mode absence, kan-hbeto seuil b 3 degres bach n-eqtasdo\nif (mode === 'absence') {\n    low -= 3;\n    high -= 3;\n}\n\nconst temp = data.temperature;\nconst now = new Date().toISOString();\nconst devId = data.device_id || 'temp_salon';\nlet alert = null;\n\n// Verification dyal les alertes (temp, humidite, CO2)\nif (temp > 30) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'critical', message: 'Alert: temperature ' + temp + ' C' } };\n} else if (data.humidity > 75) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: humidity ' + data.humidity + ' %' } };\n} else if (data.co2 > 1000) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: CO2 ' + data.co2 + ' ppm' } };\n}\n\n// Regle hysteresis: ON te7t low, OFF fou9 high\nlet wanted = null;\nif (temp < low) wanted = 'ON';\nelse if (temp > high) wanted = 'OFF';\n\nif (!wanted || flow.get('heating') === wanted) {\n    return [null, alert];\n}\n\nflow.set('heating', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'heating ' + wanted });\n\nconst cmd = {\n    payload: {\n        device_id: 'heating_salon',\n        timestamp: now,\n        temp: temp,\n        state: wanted,\n    }\n};\n\nreturn [cmd, alert];\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 650,
+        "y": 360,
+        "wires": [
+            [
+                "a56aac2156988f2a",
+                "eeb66f5afcaf1159",
+                "64969671e1a2e5ce"
+            ]
+        ]
+    },
+    {
+        "id": "a56aac2156988f2a",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "Heating cmd",
+        "topic": "homeiq/room/temp/set",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1050,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "f7bb58652d9982da",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "Measurements",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "eeb66f5afcaf1159",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "Alerts out",
+        "topic": "homeiq/platform/alerts",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1060,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "64969671e1a2e5ce",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "alerts",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1050,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "80226c8885a5fec0",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "test temp=35",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\":\"temp_salon\",\"timestamp\": $now(),\"temperature\":35,\"humidity\":50,\"co2\":600}",
+        "payloadType": "jsonata",
+        "x": 370,
+        "y": 420,
+        "wires": [
+            [
+                "c4f4e0a5134594cb"
+            ]
+        ]
+    },
+    {
+        "id": "d13e9da2c6df7a52",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "",
+        "info": "1. kaywslo les mesures mn l capteur\n2. automatiquement ay3ref wesh ytfi wla ych3el chauffage selon les regles\n3. if val kbira (khatira) aysifet alert\n",
+        "x": 260,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "dfdd0794c1a63eef",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "test temp=17",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\":\"temp_salon\",\"timestamp\":$now(),\"temperature\":17,\"humidity\":50,\"co2\":600}",
+        "payloadType": "jsonata",
+        "x": 370,
+        "y": 480,
+        "wires": [
+            [
+                "c4f4e0a5134594cb"
+            ]
+        ]
+    },
+    {
+        "id": "77939cebeadb9b2f",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "Light set",
+        "topic": "homeiq/room/light/set",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1060,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "bc1bdb75d853a49b",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "",
+        "info": "",
+        "x": 260,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "8baa03a2c10d2ea6",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door",
+        "topic": "homeiq/entree/door/telemetry",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 270,
+        "y": 940,
+        "wires": [
+            [
+                "896e02379747c544"
+            ]
+        ]
+    },
+    {
+        "id": "896e02379747c544",
+        "type": "switch",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door open ?",
+        "property": "payload.door",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "open",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 510,
+        "y": 940,
+        "wires": [
+            [
+                "4ea3fbe3aa31f610"
+            ]
+        ]
+    },
+    {
+        "id": "9bdc833d2a56a5e5",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "Door alert",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1040,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "4ea3fbe3aa31f610",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door alert",
+        "func": "const data = msg.payload;\nconst mode = flow.get('mode') || 'presence';\nconst isAbsence = (mode === 'absence');\n\nnode.status({\n    fill: isAbsence ? 'red' : 'blue',\n    shape: 'dot',\n    text: isAbsence ? 'INTRUSION!' : 'door open (presence)'\n});\n\nreturn {\n    payload: {\n        device_id: (data && data.device_id) ? data.device_id : 'door_entree',\n        timestamp: new Date().toISOString(),\n        level: isAbsence ? 'critical' : 'info',\n        message: isAbsence\n            ? 'ALERTE INTRUSION: porte ouverte en mode absence!'\n            : 'Info: porte entree ouverte'\n    }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 940,
+        "wires": [
+            [
+                "f83d53992d64edc2",
+                "74db99ea6d2cbca2"
+            ]
+        ]
+    },
+    {
+        "id": "f83d53992d64edc2",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door alert out",
+        "topic": "homeiq/platform/alerts",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1040,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "74db99ea6d2cbca2",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door alert",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "c87b282fb11ede0a",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "",
+        "info": "",
+        "x": 260,
+        "y": 860,
+        "wires": []
+    },
+    {
+        "id": "93d2fe10b89bbc90",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "test mvt",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\": \"motion_couloir\", \"timestamp\": $now(), \"presence\": true}",
+        "payloadType": "jsonata",
+        "x": 310,
+        "y": 760,
+        "wires": [
+            [
+                "341e21af62d5b958"
+            ]
+        ]
+    },
+    {
+        "id": "ef52c7197d861efb",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "test door open",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\": \"door_entree\", \"timestamp\": $now(), \"door\": \"open\"}",
+        "payloadType": "jsonata",
+        "x": 310,
+        "y": 1040,
+        "wires": [
+            [
+                "896e02379747c544"
+            ]
+        ]
+    },
+    {
+        "id": "1daf4c22fd2dea66",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "23ff01f61b9881bd",
+        "name": "Device status",
+        "topic": "homeiq/+/+/status",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 310,
+        "y": 1200,
+        "wires": [
+            [
+                "db6702a8e80b0c53"
+            ]
+        ]
+    },
+    {
+        "id": "db6702a8e80b0c53",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "23ff01f61b9881bd",
+        "name": "Online/Offline",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1020,
+        "y": 1200,
+        "wires": []
+    },
+    {
+        "id": "9ccd97615f15159b",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Mode and thresholds",
+        "topic": "homeiq/platform/#",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 320,
+        "y": 1360,
+        "wires": [
+            [
+                "d69c081cdf7c7088"
+            ]
+        ]
+    },
+    {
+        "id": "d69c081cdf7c7088",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Save configuration",
+        "func": "if (msg.topic === 'homeiq/platform/mode') {\n    let mode = msg.payload;\n    if (typeof mode === 'string') {\n        try {\n            const parsed = JSON.parse(mode);\n            if (parsed && parsed.mode) mode = parsed.mode;\n        } catch (e) {}\n        mode = String(mode).trim().toLowerCase();\n    } else if (mode && mode.mode) {\n        mode = String(mode.mode).trim().toLowerCase();\n    }\n\n    if (mode !== 'presence' && mode !== 'absence') {\n        node.status({ fill: 'yellow', shape: 'ring', text: 'invalid mode' });\n        return null;\n    }\n\n    flow.set('mode', mode);\n    node.status({\n        fill: mode === 'absence' ? 'red' : 'blue',\n        shape: 'dot',\n        text: 'mode: ' + mode\n    });\n} else if (msg.topic === 'homeiq/platform/settings') {\n    let settings = msg.payload;\n    if (typeof settings === 'string') {\n        try {\n            settings = JSON.parse(settings);\n        } catch (e) {\n            node.status({ fill: 'yellow', shape: 'ring', text: 'invalid settings' });\n            return null;\n        }\n    }\n    if (settings && typeof settings === 'object') {\n        flow.set('settings', settings);\n        node.status({ fill: 'blue', shape: 'dot', text: 'settings updated' });\n    }\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1030,
+        "y": 1360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e0fedd8132575111",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "23ff01f61b9881bd",
+        "name": "",
+        "info": "",
+        "x": 260,
+        "y": 1140,
+        "wires": []
+    },
+    {
+        "id": "0712b11ee96257db",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "",
+        "info": "",
+        "x": 260,
+        "y": 1300,
+        "wires": []
+    },
+    {
+        "id": "03f46738ffaf44f7",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "0a2180dfa9833ac8",
+        "name": "",
+        "info": "",
+        "x": 260,
+        "y": 1580,
+        "wires": []
+    },
+    {
+        "id": "0609d7f60f2c4477",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "0a2180dfa9833ac8",
+        "name": "Actuator States",
+        "topic": "homeis/room/+/state",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 320,
+        "y": 1640,
+        "wires": [
+            [
+                "08a443380a71a6b4"
+            ]
+        ]
+    },
+    {
+        "id": "08a443380a71a6b4",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "0a2180dfa9833ac8",
+        "name": "Remember state",
+        "func": "const data = msg.payload;\nif (!data || !data.state) {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid state' });\n    return null;\n}\n\nconst state = String(data.state).toUpperCase();\n\nif (msg.topic.includes('/heating/')) {\n    flow.set('heating', state);\n    node.status({ fill: 'green', shape: 'dot', text: 'heating: ' + state });\n} else if (msg.topic.includes('/light/')) {\n    flow.set('light', state);\n    node.status({ fill: 'green', shape: 'dot', text: 'light: ' + state });\n}\n\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1040,
+        "y": 1640,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e5e169c320b4ea8b",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Mode Absence",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "homeiq/platform/mode",
+        "payload": "absence",
+        "payloadType": "str",
+        "x": 580,
+        "y": 1420,
+        "wires": [
+            [
+                "d69c081cdf7c7088"
+            ]
+        ]
+    },
+    {
+        "id": "ceadbe62cc99224d",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Mode Presence",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "homeiq/platform/mode",
+        "payload": "presence",
+        "payloadType": "str",
+        "x": 580,
+        "y": 1480,
+        "wires": [
+            [
+                "d69c081cdf7c7088"
+            ]
+        ]
+    }
+]

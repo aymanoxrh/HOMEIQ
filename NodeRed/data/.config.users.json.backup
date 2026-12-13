@@ -28,7 +28,7 @@
                             ],
                             "height": 302,
                             "hidden": false,
-                            "active": "info"
+                            "active": "help"
                         },
                         "bottom": {
                             "tabs": [
@@ -57,6 +57,9 @@
                         }
                     }
                 }
+            },
+            "tours": {
+                "welcome": "5.0.9"
             }
         }
     }
