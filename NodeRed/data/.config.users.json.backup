@@ -10,7 +10,7 @@
                 "view-node-status": true,
                 "view-node-info-icon": true,
                 "view-node-show-label": true,
-                "view-show-tips": true,
+                "view-show-tips": false,
                 "view-show-welcome-tours": true
             },
             "sidebar": {
@@ -18,7 +18,7 @@
                     "v": 4,
                     "tabs": [],
                     "primary": {
-                        "width": 300,
+                        "width": 0,
                         "top": {
                             "tabs": [
                                 "info",
@@ -27,14 +27,14 @@
                                 "context"
                             ],
                             "height": 302,
-                            "hidden": false,
-                            "active": "help"
+                            "hidden": true,
+                            "active": "info"
                         },
                         "bottom": {
                             "tabs": [
                                 "debug"
                             ],
-                            "hidden": false,
+                            "hidden": true,
                             "active": "debug"
                         }
                     },
@@ -44,7 +44,7 @@
                             "tabs": [
                                 "explorer"
                             ],
-                            "height": 302,
+                            "height": 304,
                             "hidden": false,
                             "active": "explorer"
                         },
@@ -61,6 +61,7 @@
             "tours": {
                 "welcome": "5.0.9"
             }
-        }
+        },
+        "menu-menu-item-right-sidebar": false
     }
 }

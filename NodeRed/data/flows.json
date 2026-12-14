@@ -29,7 +29,8 @@
             "64969671e1a2e5ce",
             "80226c8885a5fec0",
             "d13e9da2c6df7a52",
-            "dfdd0794c1a63eef"
+            "dfdd0794c1a63eef",
+            "f7d6a415ee61607f"
         ],
         "x": 174,
         "y": 139,
@@ -82,7 +83,8 @@
             "f83d53992d64edc2",
             "74db99ea6d2cbca2",
             "c87b282fb11ede0a",
-            "ef52c7197d861efb"
+            "ef52c7197d861efb",
+            "f0923a61b30dfdf1"
         ],
         "x": 174,
         "y": 819,
@@ -264,7 +266,7 @@
         "z": "8a0ce361242a969e",
         "g": "6bf8aa5dd961405a",
         "name": "Heating hysteresis",
-        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ila kan message na9ess wla machi ra9m, kan-ignorih bla ma y-crashi\nif (!data || typeof data.temperature !== 'number') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return [null, null];\n}\n\n// Qra mode (presence par defaut) w les seuils\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low || 19);\nlet high = Number(s.temp_high || 22);\n\n// F mode absence, kan-hbeto seuil b 3 degres bach n-eqtasdo\nif (mode === 'absence') {\n    low -= 3;\n    high -= 3;\n}\n\nconst temp = data.temperature;\nconst now = new Date().toISOString();\nconst devId = data.device_id || 'temp_salon';\nlet alert = null;\n\n// Verification dyal les alertes (temp, humidite, CO2)\nif (temp > 30) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'critical', message: 'Alert: temperature ' + temp + ' C' } };\n} else if (data.humidity > 75) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: humidity ' + data.humidity + ' %' } };\n} else if (data.co2 > 1000) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: CO2 ' + data.co2 + ' ppm' } };\n}\n\n// Regle hysteresis: ON te7t low, OFF fou9 high\nlet wanted = null;\nif (temp < low) wanted = 'ON';\nelse if (temp > high) wanted = 'OFF';\n\nif (!wanted || flow.get('heating') === wanted) {\n    return [null, alert];\n}\n\nflow.set('heating', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'heating ' + wanted });\n\nconst cmd = {\n    payload: {\n        device_id: 'heating_salon',\n        timestamp: now,\n        temp: temp,\n        state: wanted,\n    }\n};\n\nreturn [cmd, alert];\n",
+        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ila kan message na9ess wla machi ra9m, kan-ignorih bla ma y-crashi\nif (!data || typeof data.temperature !== 'number') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return [null, null];\n}\n\n// Qra mode (presence par defaut) w les seuils\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low || 19);\nlet high = Number(s.temp_high || 22);\n\n// F mode absence, kan-hbeto seuil b 3 degres bach n-eqtasdo\nif (mode === 'absence') {\n    low -= 3;\n    high -= 3;\n}\n\nconst temp = data.temperature;\nconst now = new Date().toISOString();\nconst devId = data.device_id || 'temp_room';\nlet alert = null;\n\n// Verification dyal les alertes (temp, humidite, CO2)\nif (temp > 30) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'critical', message: 'Alert: temperature ' + temp + ' C' } };\n} else if (data.humidity > 75) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: humidity ' + data.humidity + ' %' } };\n} else if (data.co2 > 1000) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: CO2 ' + data.co2 + ' ppm' } };\n}\n\n// Regle hysteresis: ON te7t low, OFF fou9 high\nlet wanted = null;\nif (temp < low) wanted = 'ON';\nelse if (temp > high) wanted = 'OFF';\n\nif (!wanted || flow.get('heating') === wanted) {\n    return [null, alert];\n}\n\nflow.set('heating', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'heating ' + wanted });\n\nconst cmd = {\n    payload: {\n        device_id: 'heating_room',\n        timestamp: now,\n        temp: temp,\n        state: wanted,\n    }\n};\n\nreturn [cmd, alert];\n",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
@@ -275,7 +277,8 @@
         "y": 360,
         "wires": [
             [
-                "a56aac2156988f2a"
+                "a56aac2156988f2a",
+                "f7d6a415ee61607f"
             ],
             [
                 "eeb66f5afcaf1159",
@@ -316,8 +319,8 @@
         "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
-        "x": 640,
-        "y": 260,
+        "x": 660,
+        "y": 240,
         "wires": []
     },
     {
@@ -373,8 +376,8 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"device_id\":\"temp_salon\",\"timestamp\": $now(),\"temperature\":35,\"humidity\":50,\"co2\":600}",
-        "payloadType": "jsonata",
+        "payload": "{\"device_id\":\"temp_room\",\"temperature\":35,\"humidity\":50,\"co2\":600}",
+        "payloadType": "json",
         "x": 370,
         "y": 420,
         "wires": [
@@ -410,7 +413,7 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"device_id\":\"temp_salon\",\"timestamp\":$now(),\"temperature\":17,\"humidity\":50,\"co2\":600}",
+        "payload": "{\"device_id\":\"temp_room\",\"temperature\":17,\"humidity\":50,\"co2\":600}",
         "payloadType": "jsonata",
         "x": 370,
         "y": 480,
@@ -468,7 +471,8 @@
         "y": 940,
         "wires": [
             [
-                "896e02379747c544"
+                "896e02379747c544",
+                "4ea3fbe3aa31f610"
             ]
         ]
     },
@@ -476,6 +480,7 @@
         "id": "896e02379747c544",
         "type": "switch",
         "z": "8a0ce361242a969e",
+        "d": true,
         "g": "5655d9f5da103b53",
         "name": "Door open ?",
         "property": "payload.door",
@@ -490,8 +495,8 @@
         "checkall": "true",
         "repair": false,
         "outputs": 1,
-        "x": 510,
-        "y": 940,
+        "x": 490,
+        "y": 900,
         "wires": [
             [
                 "4ea3fbe3aa31f610"
@@ -503,7 +508,7 @@
         "type": "debug",
         "z": "8a0ce361242a969e",
         "g": "da1df9e9f5629f29",
-        "name": "Door alert",
+        "name": "Light alert",
         "active": true,
         "tosidebar": true,
         "console": false,
@@ -522,19 +527,19 @@
         "z": "8a0ce361242a969e",
         "g": "5655d9f5da103b53",
         "name": "Door alert",
-        "func": "const data = msg.payload;\nconst mode = flow.get('mode') || 'presence';\nconst isAbsence = (mode === 'absence');\n\nnode.status({\n    fill: isAbsence ? 'red' : 'blue',\n    shape: 'dot',\n    text: isAbsence ? 'INTRUSION!' : 'door open (presence)'\n});\n\nreturn {\n    payload: {\n        device_id: (data && data.device_id) ? data.device_id : 'door_entree',\n        timestamp: new Date().toISOString(),\n        level: isAbsence ? 'critical' : 'info',\n        message: isAbsence\n            ? 'ALERTE INTRUSION: porte ouverte en mode absence!'\n            : 'Info: porte entree ouverte'\n    }\n};",
+        "func": "const data = msg.payload;\nconst mode = flow.get('mode') || 'presence';\nconst isAbsence = (mode === 'absence');\n\nnode.status({\n    fill: isAbsence ? 'red' : 'blue',\n    shape: 'dot',\n    text: isAbsence ? 'INTRUSION!' : 'door open'\n});\n\nreturn {\n    payload: {\n        device_id: (data && data.device_id) ? data.device_id : 'door_entree',\n        timestamp: new Date().toISOString(),\n        level: isAbsence ? 'critical' : 'info',\n        message: isAbsence\n            ? 'porte ouverte en mode absence!'\n            : 'porte entree ouverte'\n    }\n};\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 740,
+        "x": 700,
         "y": 940,
         "wires": [
             [
-                "f83d53992d64edc2",
-                "74db99ea6d2cbca2"
+                "74db99ea6d2cbca2",
+                "f83d53992d64edc2"
             ]
         ]
     },
@@ -602,8 +607,8 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"device_id\": \"motion_couloir\", \"timestamp\": $now(), \"presence\": true}",
-        "payloadType": "jsonata",
+        "payload": "{\"device_id\": \"motion_couloir\", \"presence\": true}",
+        "payloadType": "json",
         "x": 310,
         "y": 760,
         "wires": [
@@ -628,13 +633,14 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"device_id\": \"door_entree\", \"timestamp\": $now(), \"door\": \"open\"}",
-        "payloadType": "jsonata",
+        "payload": "{\"device_id\": \"door_entree\", \"door\": \"open\"}",
+        "payloadType": "json",
         "x": 310,
         "y": 1040,
         "wires": [
             [
-                "896e02379747c544"
+                "896e02379747c544",
+                "4ea3fbe3aa31f610"
             ]
         ]
     },
@@ -850,6 +856,49 @@
         "wires": [
             [
                 "d69c081cdf7c7088"
+            ]
+        ]
+    },
+    {
+        "id": "f7d6a415ee61607f",
+        "type": "debug",
+        "z": "8a0ce361242a969e",
+        "g": "6bf8aa5dd961405a",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1040,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "f0923a61b30dfdf1",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\": \"door_entree\", \"door\": \"closed\"}",
+        "payloadType": "json",
+        "x": 530,
+        "y": 1040,
+        "wires": [
+            [
+                "4ea3fbe3aa31f610"
             ]
         ]
     }

@@ -18,7 +18,7 @@
                     "v": 4,
                     "tabs": [],
                     "primary": {
-                        "width": 300,
+                        "width": 0,
                         "top": {
                             "tabs": [
                                 "info",
@@ -26,7 +26,7 @@
                                 "config",
                                 "context"
                             ],
-                            "height": 302,
+                            "height": 304,
                             "hidden": false,
                             "active": "info"
                         },
@@ -44,7 +44,7 @@
                             "tabs": [
                                 "explorer"
                             ],
-                            "height": 302,
+                            "height": 306,
                             "hidden": false,
                             "active": "explorer"
                         },
@@ -61,6 +61,7 @@
             "tours": {
                 "welcome": "5.0.9"
             }
-        }
+        },
+        "menu-menu-item-right-sidebar": true
     }
 }

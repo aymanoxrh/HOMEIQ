@@ -47,8 +47,9 @@ def retry_connect(client):
 def disconnect_all():
     for client, status_topic in active_clients:
         try:
-            client.publish(status_topic, "offline", qos=1, retain=True)
-            client.loop_stop()
+            info = client.publish(status_topic, "offline", qos=1, retain=True)
+            info.wait_for_publish(timeout=2)
             client.disconnect()
+            client.loop_stop()
         except Exception:
             pass

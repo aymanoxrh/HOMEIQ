@@ -1,0 +1,1 @@
+"""HomeIQ dashboard backend."""

@@ -6,7 +6,9 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
     environment:
+      - MQTT_USER=${MQTT_USER}
       - MQTT_PASS=${MQTT_PASS}
 
   nodered:
@@ -14,6 +16,7 @@ services:
     ports:
       - "1880:1880"
     environment:
+      - MQTT_USER=${MQTT_USER}
       - MQTT_PASS=${MQTT_PASS}
     volumes:
       - ./NodeRed/data:/data
@@ -25,6 +28,7 @@ services:
     environment:
       - MQTT_HOST=broker
       - MQTT_PORT=1883
+      - MQTT_USER=${MQTT_USER}
       - MQTT_PASS=${MQTT_PASS}
     depends_on:
         - broker
@@ -36,6 +40,7 @@ services:
     volumes:
       - db:/dbase
     environment:
+      - MQTT_USER=${MQTT_USER}
       - MQTT_PASS=${MQTT_PASS}
       - OWNER_USER=${OWNER_USER}
       - OWNER_PASS=${OWNER_PASS}

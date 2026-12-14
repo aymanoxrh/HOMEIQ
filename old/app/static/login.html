@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang='fr'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>HomeIQ — Connexion</title>
+<link rel='stylesheet' href='/static/css/app.css'>
+</head>
+<body class='login-body'>
+<main class='login-shell'>
+  <section class='login-intro'>
+    <div class='brand'><div class='brand-mark' aria-hidden='true'><span></span></div><div><strong>HomeIQ</strong><small>Maison connectée</small></div></div>
+    <h1>La maison, sous contrôle.</h1>
+    <p>Température, présence, porte et alertes de sécurité dans une vue temps réel réservée au propriétaire.</p>
+  </section>
+  <section class='panel login-card'>
+    <h2>Connexion propriétaire</h2>
+    <p class='muted'>Utilise les identifiants définis par OWNER_USER et OWNER_PASS.</p>
+    <form id='loginForm'>
+      <label>Utilisateur<input id='username' name='username' autocomplete='username' required autofocus></label>
+      <label>Mot de passe<input id='password' name='password' type='password' autocomplete='current-password' required></label>
+      <p id='loginError' class='form-error' hidden></p>
+      <button id='loginSubmit' class='btn primary wide' type='submit'>Se connecter</button>
+    </form>
+  </section>
+</main>
+<script src='/static/js/api.js'></script>
+<script src='/static/js/login.js'></script>
+</body>
+</html>

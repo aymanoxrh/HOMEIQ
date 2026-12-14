@@ -3,12 +3,13 @@
 
 {% block content %}
 {% if events and ('INTRUSION' in events[0].message|upper or 'ALERTE' in events[0].message|upper) %}
+{% set is_intrusion = 'INTRUSION' in events[0].message|upper %}
 <section class="alert-banner" role="alert">
   <div>
-    <strong>ALERTE SÉCURITÉ</strong>
+    <strong>{{ 'ALERTE SÉCURITÉ' if is_intrusion else 'ALERTE ENVIRONNEMENT' }}</strong>
     <p>{{ events[0].message }} ({{ events[0].created_at }})</p>
   </div>
-  <span class="pill danger">INTRUSION</span>
+  <span class="pill danger">{{ 'INTRUSION' if is_intrusion else 'ALERTE' }}</span>
 </section>
 {% endif %}
 

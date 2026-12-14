@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang='fr'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>HomeIQ — Dashboard</title>
+<link rel='stylesheet' href='/static/css/app.css'>
+</head>
+<body>
+<header class='topbar'>
+  <div class='brand'><div class='brand-mark' aria-hidden='true'><span></span></div><div><strong>HomeIQ</strong><small>Supervision de la maison</small></div></div>
+  <div class='topbar-status'>
+    <span id='wsBadge' class='badge offline'>WebSocket…</span>
+    <span id='mqttBadge' class='badge offline'>MQTT…</span>
+    <span class='mode-pill'>Mode <strong id='modeLabel'>Maison</strong></span>
+    <button id='logoutBtn' class='btn ghost small' type='button'>Déconnexion</button>
+  </div>
+</header>
+<main class='layout'>
+  <section id='alertBanner' class='alert-banner' hidden>
+    <div><strong id='alertTitle'>Alerte</strong><p id='alertMessage'></p><small id='alertTime'></small></div>
+    <button id='ackAlertBtn' class='btn light' type='button'>Acquitter</button>
+  </section>
+  <section id='twinPanel' class='panel twin-panel'>
+    <div class='twin-head'>
+      <div><h2>Digital Twin 3D</h2><p class='muted'>Clique sur la porte, la lampe ou le radiateur pour commander l’appareil.</p></div>
+      <span id='twinStatus' class='badge offline'>3D en attente</span>
+    </div>
+    <div class='twin-toolbar'>
+      <button class='btn ghost small camera-btn active' data-camera='global' type='button'>Vue Globale</button>
+      <button class='btn ghost small camera-btn' data-camera='room' type='button'>Chambre</button>
+      <button class='btn ghost small camera-btn' data-camera='corridor' type='button'>Couloir</button>
+      <button class='btn ghost small camera-btn' data-camera='entry' type='button'>Entrée</button>
+      <button id='roofToggleBtn' class='btn ghost small' type='button'>Masquer le toit</button>
+      <button id='splitToggleBtn' class='btn ghost small' type='button'>Vue Split-Screen</button>
+      <button id='twinFullscreenBtn' class='btn primary small' type='button'>Plein Écran 3D</button>
+    </div>
+    <div id='twinViewport' class='twin-viewport'>
+      <div id='twinCanvas' class='twin-canvas'></div>
+      <div id='twinAlert' class='twin-alert' hidden>INTRUSION!</div>
+      <div class='twin-hud'>
+        <button class='btn small command' data-hud='light' type='button'>Lumière</button>
+        <button class='btn small command' data-hud='heating' type='button'>Chauffage</button>
+        <button class='btn small command' data-hud='door' type='button'>Porte</button>
+        <button class='btn small command' data-hud='presence' type='button'>Simuler présence</button>
+        <button class='btn small danger command' data-hud='mode' type='button'>Mode sécurité</button>
+      </div>
+    </div>
+  </section>
+  <section class='hero panel'>
+    <div class='hero-copy'>
+      <p class='eyebrow'>Salon · capteurs en direct</p>
+      <div class='temperature-line'><span id='tempValue'>--</span><span class='unit'>°C</span></div>
+      <p id='heatingSummary' class='hero-note'>Chauffage en attente d’état.</p>
+      <p class='muted'>Dernière mise à jour : <span id='updatedAt'>—</span></p>
+    </div>
+    <div class='kpi-grid'>
+      <article class='kpi'><span>Humidité</span><strong><span id='humidityValue'>--</span> %</strong><small>Air intérieur</small></article>
+      <article class='kpi'><span>CO₂</span><strong><span id='co2Value'>--</span> ppm</strong><small>Qualité de l’air</small></article>
+      <article class='kpi'><span>Présence couloir</span><strong id='motionSummary'>—</strong><small>Capteur mvt_couloir</small></article>
+      <article class='kpi'><span>Porte d’entrée</span><strong id='doorSummary'>—</strong><small>Contrôle manuel</small></article>
+    </div>
+  </section>
+  <section class='panel chart-panel'>
+    <div class='panel-head'><div><h2>Historique de l’air</h2><p id='historyMeta' class='muted'>Chargement des mesures SQLite…</p></div>
+      <div class='segmented' role='group' aria-label='Métrique du graphique'>
+        <button type='button' class='metric-btn active' data-metric='temperature'>Température</button>
+        <button type='button' class='metric-btn' data-metric='humidity'>Humidité</button>
+        <button type='button' class='metric-btn' data-metric='co2'>CO₂</button>
+      </div>
+    </div>
+    <canvas id='historyChart' aria-label='Graphique historique'></canvas>
+    <div class='panel-actions'><button id='refreshHistoryBtn' class='btn ghost small' type='button'>Actualiser l’historique</button></div>
+  </section>
+  <section class='devices-grid'>
+    <article class='panel device-card'>
+      <div class='device-head'><div><h3>Température / Air</h3><p>temp_room</p></div><span id='tempBadge' class='badge offline'>Offline</span></div>
+      <dl class='facts'><div><dt>Température</dt><dd id='tempFact'>—</dd></div><div><dt>Humidité</dt><dd id='humidityFact'>—</dd></div><div><dt>CO₂</dt><dd id='co2Fact'>—</dd></div><div><dt>Dernier signal</dt><dd id='tempLast'>—</dd></div></dl>
+    </article>
+    <article id='motionCard' class='panel device-card'>
+      <div class='device-head'><div><h3>Mouvement couloir</h3><p>mvt_couloir</p></div><span id='motionBadge' class='badge offline'>Offline</span></div>
+      <p id='motionState' class='big-state'>En attente</p><p class='muted'>Dernier signal : <span id='motionLast'>—</span></p>
+      <button id='simulateMotionBtn' class='btn primary command' type='button'>Simuler une présence</button>
+    </article>
+    <article class='panel device-card door-card'>
+      <div class='device-head'><div><h3>Porte d’entrée</h3><p>door_entree · manuel</p></div><span id='doorBadge' class='badge offline'>Offline</span></div>
+      <p id='doorState' class='big-state'>Inconnue</p><p class='muted'>Dernier signal : <span id='doorLast'>—</span></p>
+      <div class='button-row'><button id='doorOpenBtn' class='btn primary command' type='button'>Ouvrir</button><button id='doorCloseBtn' class='btn command' type='button'>Fermer</button></div>
+      <label class='switch-row'><span><strong>Fermeture auto (10 s)</strong><small>Referme la porte après ouverture</small></span><input id='autoCloseToggle' class='switch command' type='checkbox'></label>
+      <div id='countdownWrap' class='countdown' hidden><div class='countdown-head'><span>Fermeture automatique</span><strong id='countdownText'>10 s</strong></div><div class='countdown-track'><div id='countdownBar'></div></div></div>
+    </article>
+    <article class='panel device-card'>
+      <div class='device-head'><div><h3>Chauffage salon</h3><p>heating_room</p></div><span id='heatingBadge' class='badge offline'>Offline</span></div>
+      <p id='heatingState' class='big-state'>—</p><p class='muted'>Synchronisé avec Node-RED et ses seuils.</p>
+      <div class='button-row'><button id='heatingOnBtn' class='btn command control-btn' data-control='heating' data-state='ON' type='button'>ON</button><button id='heatingOffBtn' class='btn command control-btn' data-control='heating' data-state='OFF' type='button'>OFF</button></div>
+    </article>
+    <article class='panel device-card'>
+      <div class='device-head'><div><h3>Lumière salon</h3><p>room_light</p></div><span id='lightBadge' class='badge offline'>Offline</span></div>
+      <p id='lightState' class='big-state'>—</p><p class='muted'>Automatique en mode maison lors d’une présence.</p>
+      <div class='button-row'><button id='lightOnBtn' class='btn command control-btn' data-control='light' data-state='ON' type='button'>ON</button><button id='lightOffBtn' class='btn command control-btn' data-control='light' data-state='OFF' type='button'>OFF</button></div>
+    </article>
+    <article class='panel device-card security-card'>
+      <div class='device-head'><div><h3>Sécurité</h3><p>homeiq/platform/mode</p></div><span id='securityBadge' class='badge online'>Maison</span></div>
+      <p id='securityDescription' class='security-copy'>Mode maison : les automatisations de présence sont actives.</p>
+      <div class='button-row'><button id='modePresenceBtn' class='btn command mode-btn' data-mode='presence' type='button'>Maison</button><button id='modeAbsenceBtn' class='btn danger command mode-btn' data-mode='absence' type='button'>Absence</button></div>
+      <form id='thresholdForm' class='threshold-form'>
+        <label>Seuil bas °C<input id='tempLow' type='number' min='5' max='30' step='0.5' required></label>
+        <label>Seuil haut °C<input id='tempHigh' type='number' min='10' max='35' step='0.5' required></label>
+        <button class='btn ghost command' type='submit'>Envoyer à Node-RED</button>
+      </form>
+    </article>
+  </section>
+  <section class='panel events-panel'>
+    <div class='panel-head'><div><h2>Journal des événements</h2><p class='muted'>Alertes, états et commandes conservés dans SQLite.</p></div><button id='refreshEventsBtn' class='btn ghost small' type='button'>Actualiser</button></div>
+    <ol id='eventsList' class='events-list'><li class='empty'>Chargement du journal…</li></ol>
+  </section>
+</main>
+<div id='toast' class='toast' role='status' aria-live='polite' hidden></div>
+<script src='/static/js/api.js'></script>
+<script src='/static/js/chart.js'></script>
+<script src='/static/js/dashboard.js'></script>
+<script type='importmap'>{"imports":{"three":"/static/vendor/three.module.min.js","three/addons/":"/static/vendor/"}}</script>
+<script type='module' src='/static/js/3d/scene.js'></script>
+</body>
+</html>
