@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}HomeIQ{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=3) }}" />
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header class="topbar">
+      <a
+        class="brand"
+        href="{{ url_for('dashboard') if session.logged_in else url_for('login') }}"
+      >
+        <span class="brand-mark">HQ</span>
+        <span>
+          <strong>HomeIQ</strong>
+          <span>Supervision IoT &bull; MQTT &amp; Node-RED</span>
+        </span>
+      </a>
+
+      {% if session.logged_in %}
+      <div class="topbar-right">
+        <span class="live-badge">Auto-sync 10s</span>
+        <a class="logout-link" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+      {% endif %}
+    </header>
+
+    <main class="page">{% block content %}{% endblock %}</main>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

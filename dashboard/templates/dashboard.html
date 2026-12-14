@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - HomeIQ{% endblock %}
+
+{% block content %}
+{% if events and ('INTRUSION' in events[0].message|upper or 'ALERTE' in events[0].message|upper) %}
+<section class="alert-banner" role="alert">
+  <div>
+    <strong>ALERTE SÉCURITÉ</strong>
+    <p>{{ events[0].message }} ({{ events[0].created_at }})</p>
+  </div>
+  <span class="pill danger">INTRUSION</span>
+</section>
+{% endif %}
+
+<section class="hero">
+  <div>
+    <h1>Votre maison, en direct.</h1>
+    <p>Les capteurs publient via MQTT, Node-RED exécute les règles automatiques et vous gardez le contrôle manuel ici.</p>
+  </div>
+
+  <div class="mode-card {{ 'is-absence' if settings.mode == 'absence' else '' }}">
+    <p>
+      <span class="mode-label">Mode actuel</span><br>
+      <span class="mode-value">{{ settings.mode }}</span>
+    </p>
+    <form class="button-row" method="post" action="{{ url_for('mode') }}">
+      <button class="{{ '' if settings.mode == 'presence' else 'secondary' }}" name="mode" value="presence">Presence</button>
+      <button class="{{ 'danger' if settings.mode == 'absence' else 'secondary' }}" name="mode" value="absence">Absence</button>
+    </form>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="card span-7">
+    <h2>Chambre / Salon</h2>
+    <p class="hint">Dernières mesures reçues du capteur <code>temp_room</code>.</p>
+    {% if latest %}
+      <div class="metric-grid">
+        <div class="metric">
+          <span>Température</span>
+          <strong>{{ latest.temperature }}&deg;C</strong>
+          <small>Reçu à {{ latest.recorded_at }}</small>
+        </div>
+        <div class="metric">
+          <span>Humidité</span>
+          <strong>{{ latest.humidity }}%</strong>
+          <small>Taux d'humidité ambiant</small>
+        </div>
+        <div class="metric">
+          <span>CO2</span>
+          <strong>{{ latest.co2 }}</strong>
+          <small>parts per million (ppm)</small>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty">Aucune mesure reçue pour le moment. Patientez quelques secondes...</p>
+    {% endif %}
+
+    {% if stats and stats.avg_temp is not none %}
+      <div class="stats">
+        <span>Moyenne {{ '%.1f'|format(stats.avg_temp) }}&deg;C</span>
+        <span>Min {{ stats.min_temp }}&deg;C</span>
+        <span>Max {{ stats.max_temp }}&deg;C</span>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card span-5">
+    <h2>Actions rapides &amp; Démo</h2>
+    <p class="hint">En mode Presence, le mouvement allume la lumière. En mode Absence, ouvrir la porte déclenche l'alerte intrusion.</p>
+    <div class="demo-actions">
+      <form method="post" action="{{ url_for('simulate', kind='presence') }}">
+        <button type="submit">Simuler présence (Couloir)</button>
+      </form>
+      <div class="demo-row">
+        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
+          <button class="warning" name="state" value="open" type="submit">Ouvrir porte</button>
+        </form>
+        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
+          <button class="secondary" name="state" value="closed" type="submit">Fermer porte</button>
+        </form>
+      </div>
+      <div class="demo-row">
+        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
+          <button class="secondary small" name="state" value="auto_close_on" type="submit">Auto-Close 10s : ON</button>
+        </form>
+        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
+          <button class="secondary small" name="state" value="auto_close_off" type="submit">Auto-Close 10s : OFF</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="card span-12">
+    <h2>Appareils connectés</h2>
+    <p class="hint"><strong>Desired</strong> : ordre envoyé par Node-RED ou vous. <strong>Reported</strong> : état confirmé par l'appareil.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Appareil</th>
+            <th>Statut</th>
+            <th>Dernière valeur</th>
+            <th>Desired</th>
+            <th>Reported</th>
+            <th>Contrôle manuel</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in devices %}
+          <tr>
+            <td>
+              <span class="device-name">{{ d.device_id }}</span><br>
+              <span class="device-room">{{ d.room }} &bull; {{ d.type }}</span>
+            </td>
+            <td><span class="pill {{ d.status }}">{{ d.status }}</span></td>
+            <td>{{ d.last_value }}</td>
+            <td>
+              {% if d.desired == 'ON' %}<span class="pill on">ON</span>
+              {% elif d.desired == 'OFF' %}<span class="pill off">OFF</span>
+              {% elif d.desired == 'open' %}<span class="pill open">open</span>
+              {% elif d.desired == 'closed' %}<span class="pill closed">closed</span>
+              {% else %}<span class="pill neutral">{{ d.desired }}</span>{% endif %}
+            </td>
+            <td>
+              {% if d.reported == 'ON' %}<span class="pill on">ON</span>
+              {% elif d.reported == 'OFF' %}<span class="pill off">OFF</span>
+              {% elif d.reported == 'open' %}<span class="pill open">open</span>
+              {% elif d.reported == 'closed' %}<span class="pill closed">closed</span>
+              {% else %}<span class="pill neutral">{{ d.reported }}</span>{% endif %}
+            </td>
+            <td>
+              {% if d.type in ('light', 'heating') %}
+                <form class="inline-form" method="post" action="{{ url_for('command', device_id=d.device_id) }}">
+                  <button class="small" name="state" value="ON">ON</button>
+                  <button class="small secondary" name="state" value="OFF">OFF</button>
+                </form>
+              {% elif d.type == 'door' %}
+                <form class="inline-form" method="post" action="{{ url_for('command', device_id=d.device_id) }}">
+                  <button class="small warning" name="state" value="open">Ouvrir</button>
+                  <button class="small secondary" name="state" value="closed">Fermer</button>
+                </form>
+              {% else %}
+                <span class="device-room">Capteur</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card span-5">
+    <h2>Seuils de chauffage</h2>
+    <p class="hint">Hystérésis Node-RED pour éviter les déclenchements incessants. En mode Absence, les seuils baissent de 3&deg;C.</p>
+    <form class="stack" method="post" action="{{ url_for('settings') }}">
+      <div class="field-grid">
+        <label>Allumer sous (&deg;C)
+          <input name="temp_low" inputmode="decimal" value="{{ settings.temp_low }}" required>
+        </label>
+        <label>Couper au-dessus (&deg;C)
+          <input name="temp_high" inputmode="decimal" value="{{ settings.temp_high }}" required>
+        </label>
+      </div>
+      <button type="submit">Enregistrer les seuils</button>
+    </form>
+  </section>
+
+  <section class="card span-7">
+    <h2>Journal des événements &amp; alertes</h2>
+    <p class="hint">Commandes manuelles, changements de mode et alertes de sécurité.</p>
+    <div class="event-list">
+      {% for e in events %}
+        <article class="event {{ 'is-alert' if ('INTRUSION' in e.message|upper or 'ALERTE' in e.message|upper) else '' }}">
+          <time>{{ e.created_at }}</time>
+          <p>{{ e.message }}</p>
+        </article>
+      {% else %}
+        <p class="empty">Aucun événement enregistré.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card span-12">
+    <h2>Historique récent</h2>
+    <p class="hint">Les 20 dernières mesures enregistrées dans SQLite.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Heure</th>
+            <th>Appareil</th>
+            <th>Température</th>
+            <th>Humidité</th>
+            <th>CO2</th>
+            <th>Présence</th>
+            <th>Porte</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in history %}
+          <tr>
+            <td>{{ r.recorded_at }}</td>
+            <td>{{ r.device_id }}</td>
+            <td>{{ r.temperature ~ ' °C' if r.temperature is not none else '-' }}</td>
+            <td>{{ r.humidity ~ ' %' if r.humidity is not none else '-' }}</td>
+            <td>{{ r.co2 if r.co2 is not none else '-' }}</td>
+            <td>{{ r.presence if r.presence is not none else '-' }}</td>
+            <td>{{ r.door or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7">Aucune mesure enregistrée pour le moment.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Recharge toutes les 10s sans couper la saisie dans les champs input
+  setInterval(() => {
+    const active = document.activeElement;
+    if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
+      window.location.reload();
+    }
+  }, 10000);
+</script>
+{% endblock %}
