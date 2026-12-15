@@ -31,7 +31,7 @@ services:
       - MQTT_USER=${MQTT_USER}
       - MQTT_PASS=${MQTT_PASS}
     depends_on:
-        - broker
+      - broker
 
   dashboard:
     build: ./dashboard
@@ -49,3 +49,4 @@ services:
 
 volumes:
   db:
+  mosquitto_data:

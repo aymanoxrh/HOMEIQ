@@ -56,7 +56,8 @@
             "77939cebeadb9b2f",
             "bc1bdb75d853a49b",
             "9bdc833d2a56a5e5",
-            "93d2fe10b89bbc90"
+            "93d2fe10b89bbc90",
+            "4f96f0efe2aad109"
         ],
         "x": 174,
         "y": 539,
@@ -84,12 +85,16 @@
             "74db99ea6d2cbca2",
             "c87b282fb11ede0a",
             "ef52c7197d861efb",
-            "f0923a61b30dfdf1"
+            "f0923a61b30dfdf1",
+            "4256f26783c88493",
+            "7c79fa1d833acb54",
+            "7852501454b598af",
+            "cfdba8a190383a90"
         ],
         "x": 174,
         "y": 819,
         "w": 972,
-        "h": 262
+        "h": 422
     },
     {
         "id": "23ff01f61b9881bd",
@@ -110,7 +115,7 @@
             "e0fedd8132575111"
         ],
         "x": 174,
-        "y": 1099,
+        "y": 1279,
         "w": 972,
         "h": 142
     },
@@ -132,12 +137,17 @@
             "9ccd97615f15159b",
             "0712b11ee96257db",
             "e5e169c320b4ea8b",
-            "ceadbe62cc99224d"
+            "ceadbe62cc99224d",
+            "205aef6a9631d428",
+            "92fa42950ed4f66f",
+            "f9f21f25b3dd966b",
+            "c7f2098180972317",
+            "d0269f0c1e29be0c"
         ],
         "x": 174,
-        "y": 1259,
+        "y": 1459,
         "w": 972,
-        "h": 262
+        "h": 342
     },
     {
         "id": "0a2180dfa9833ac8",
@@ -155,12 +165,14 @@
         "nodes": [
             "03f46738ffaf44f7",
             "0609d7f60f2c4477",
-            "08a443380a71a6b4"
+            "08a443380a71a6b4",
+            "f3541946f376c7d5",
+            "9fef12d7fe7ad175"
         ],
         "x": 174,
-        "y": 1539,
+        "y": 1819,
         "w": 972,
-        "h": 142
+        "h": 222
     },
     {
         "id": "4c126376343cd344",
@@ -221,7 +233,7 @@
         "z": "8a0ce361242a969e",
         "g": "da1df9e9f5629f29",
         "name": "Presence to light",
-        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ignorer si presence n'est pas un boolean (true/false)\nif (!data || typeof data.presence !== 'boolean') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return null;\n}\n\n// F mode absence, ma kan-ch3loch do automatiquement\nconst mode = flow.get('mode') || 'presence';\nif (mode !== 'presence') {\n    node.status({ fill: 'grey', shape: 'dot', text: 'mode absence (ignore)' });\n    return null;\n}\n\n// Decision + anti-spam\nconst wanted = data.presence ? 'ON' : 'OFF';\nif (flow.get('light') === wanted) {\n    return null;\n}\n\nflow.set('light', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'light ' + wanted });\n\nreturn {\n    payload: {\n        device_id: 'room_light',\n        timestamp: new Date().toISOString(),\n        state: wanted\n    }\n};\n",
+        "func": "const data = msg.payload;\nif (!data || typeof data.presence !== 'boolean') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return null;\n}\nflow.set('motion', data.presence);\nconst mode = flow.get('mode') || 'presence';\nif (mode !== 'presence') {\n    node.status({ fill: 'grey', shape: 'dot', text: 'mode absence (ignore)' });\n    return null;\n}\nconst wanted = data.presence ? 'ON' : 'OFF';\nif (flow.get('light') === wanted) return null;\nflow.set('light', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'light ' + wanted });\nreturn { \n    payload: { \n        device_id: 'room_light', \n        timestamp: new Date().toISOString(), \n        state: wanted \n    } \n};",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -266,7 +278,7 @@
         "z": "8a0ce361242a969e",
         "g": "6bf8aa5dd961405a",
         "name": "Heating hysteresis",
-        "func": "const data = msg.payload;\n\n// Gestion d'erreur: ila kan message na9ess wla machi ra9m, kan-ignorih bla ma y-crashi\nif (!data || typeof data.temperature !== 'number') {\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid message' });\n    return [null, null];\n}\n\n// Qra mode (presence par defaut) w les seuils\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low || 19);\nlet high = Number(s.temp_high || 22);\n\n// F mode absence, kan-hbeto seuil b 3 degres bach n-eqtasdo\nif (mode === 'absence') {\n    low -= 3;\n    high -= 3;\n}\n\nconst temp = data.temperature;\nconst now = new Date().toISOString();\nconst devId = data.device_id || 'temp_room';\nlet alert = null;\n\n// Verification dyal les alertes (temp, humidite, CO2)\nif (temp > 30) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'critical', message: 'Alert: temperature ' + temp + ' C' } };\n} else if (data.humidity > 75) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: humidity ' + data.humidity + ' %' } };\n} else if (data.co2 > 1000) {\n    alert = { payload: { device_id: devId, timestamp: now, level: 'warning', message: 'Alert: CO2 ' + data.co2 + ' ppm' } };\n}\n\n// Regle hysteresis: ON te7t low, OFF fou9 high\nlet wanted = null;\nif (temp < low) wanted = 'ON';\nelse if (temp > high) wanted = 'OFF';\n\nif (!wanted || flow.get('heating') === wanted) {\n    return [null, alert];\n}\n\nflow.set('heating', wanted);\nnode.status({ fill: 'green', shape: 'dot', text: 'heating ' + wanted });\n\nconst cmd = {\n    payload: {\n        device_id: 'heating_room',\n        timestamp: now,\n        temp: temp,\n        state: wanted,\n    }\n};\n\nreturn [cmd, alert];\n",
+        "func": "const data = msg.payload;\nif (!data || typeof data.temperature !== 'number' || !Number.isFinite(data.temperature)) {\n    node.status({fill:'yellow', shape:'ring', text:'invalid message'});\n    return [null, null];\n}\nconst nowMs = Date.now();\nconst now = new Date(nowMs).toISOString();\nconst devId = data.device_id || 'temp_room';\nflow.set('last_measurement', {\n    device_id: devId,\n    timestamp: data.timestamp || now,\n    temperature: data.temperature,\n    humidity: typeof data.humidity === 'number' ? data.humidity : null,\n    co2: typeof data.co2 === 'number' ? data.co2 : null\n});\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low);\nlet high = Number(s.temp_high);\nif (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) { low = 19; high = 21; }\nif (mode === 'absence') { low -= 3; high -= 3; }\nconst checks = [\n    {key:'temp', bad:data.temperature > 30, level:'critical', message:'ALERTE: température ' + data.temperature + ' °C'},\n    {key:'humidity', bad:typeof data.humidity === 'number' && data.humidity > 75, level:'warning', message:'ALERTE: humidité ' + data.humidity + ' %'},\n    {key:'co2', bad:typeof data.co2 === 'number' && data.co2 > 1000, level:'warning', message:'ALERTE: CO2 ' + data.co2 + ' ppm'}\n];\nconst alerts = [];\nfor (const check of checks) {\n    const activeKey = 'alert_active_' + check.key;\n    const lastKey = 'alert_last_' + check.key;\n    if (check.bad) {\n        const last = flow.get(lastKey) || 0;\n        if (!flow.get(activeKey) || nowMs - last >= 300000) {\n            alerts.push({payload:{device_id:devId, timestamp:now, level:check.level, message:check.message}});\n            flow.set(lastKey, nowMs);\n        }\n        flow.set(activeKey, true);\n    } else {\n        flow.set(activeKey, false);\n    }\n}\nlet wanted = null;\nif (data.temperature < low) wanted = 'ON';\nelse if (data.temperature > high) wanted = 'OFF';\nif (!wanted || flow.get('heating') === wanted) return [null, alerts.length ? alerts : null];\nflow.set('heating', wanted);\nnode.status({fill:'green', shape:'dot', text:'heating ' + wanted});\nconst cmd = {payload:{device_id:'heating_room', timestamp:now, temp:data.temperature, state:wanted}};\nreturn [cmd, alerts.length ? alerts : null];",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
@@ -527,7 +539,7 @@
         "z": "8a0ce361242a969e",
         "g": "5655d9f5da103b53",
         "name": "Door alert",
-        "func": "const data = msg.payload;\nconst mode = flow.get('mode') || 'presence';\nconst isAbsence = (mode === 'absence');\n\nnode.status({\n    fill: isAbsence ? 'red' : 'blue',\n    shape: 'dot',\n    text: isAbsence ? 'INTRUSION!' : 'door open'\n});\n\nreturn {\n    payload: {\n        device_id: (data && data.device_id) ? data.device_id : 'door_entree',\n        timestamp: new Date().toISOString(),\n        level: isAbsence ? 'critical' : 'info',\n        message: isAbsence\n            ? 'porte ouverte en mode absence!'\n            : 'porte entree ouverte'\n    }\n};\n",
+        "func": "const data = msg.payload;\nif (!data || (data.door !== 'open' && data.door !== 'closed')) {\n    node.status({fill:'yellow', shape:'ring', text:'invalid door message'});\n    return null;\n}\nconst previous = flow.get('door_state');\nconst mode = flow.get('mode') || 'presence';\nflow.set('door_state', data.door);\nif (typeof data.auto_close === 'boolean') flow.set('door_auto_close', data.auto_close);\nif (data.door !== 'open') {\n    node.status({fill:'blue', shape:'dot', text:'door closed'});\n    return null;\n}\nif (previous === 'open') {\n    node.status({fill:mode === 'absence' ? 'red' : 'blue', shape:'dot', text:mode === 'absence' ? 'INTRUSION!' : 'door open'});\n    return null;\n}\nconst absence = mode === 'absence';\nnode.status({fill:absence ? 'red' : 'blue', shape:'dot', text:absence ? 'INTRUSION!' : 'door open'});\nreturn {payload:{\n    device_id:'door_entree',\n    timestamp:new Date().toISOString(),\n    level:absence ? 'critical' : 'info',\n    message:absence ? 'INTRUSION: porte ouverte en mode absence!' : 'Porte entrée ouverte'\n}};",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -596,7 +608,7 @@
         "type": "inject",
         "z": "8a0ce361242a969e",
         "g": "da1df9e9f5629f29",
-        "name": "test mvt",
+        "name": "test mvt (ON)",
         "props": [
             {
                 "p": "payload"
@@ -607,10 +619,10 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"device_id\": \"motion_couloir\", \"presence\": true}",
+        "payload": "{   \"presence\": true}",
         "payloadType": "json",
         "x": 310,
-        "y": 760,
+        "y": 720,
         "wires": [
             [
                 "341e21af62d5b958"
@@ -636,11 +648,11 @@
         "payload": "{\"device_id\": \"door_entree\", \"door\": \"open\"}",
         "payloadType": "json",
         "x": 310,
-        "y": 1040,
+        "y": 1020,
         "wires": [
             [
                 "896e02379747c544",
-                "4ea3fbe3aa31f610"
+                "4256f26783c88493"
             ]
         ]
     },
@@ -659,7 +671,7 @@
         "rh": 0,
         "inputs": 0,
         "x": 310,
-        "y": 1200,
+        "y": 1380,
         "wires": [
             [
                 "db6702a8e80b0c53"
@@ -681,7 +693,7 @@
         "statusVal": "",
         "statusType": "auto",
         "x": 1020,
-        "y": 1200,
+        "y": 1380,
         "wires": []
     },
     {
@@ -699,7 +711,7 @@
         "rh": 0,
         "inputs": 0,
         "x": 320,
-        "y": 1360,
+        "y": 1560,
         "wires": [
             [
                 "d69c081cdf7c7088"
@@ -712,7 +724,7 @@
         "z": "8a0ce361242a969e",
         "g": "c11010509a006a6c",
         "name": "Save configuration",
-        "func": "if (msg.topic === 'homeiq/platform/mode') {\n    let mode = msg.payload;\n    if (typeof mode === 'string') {\n        try {\n            const parsed = JSON.parse(mode);\n            if (parsed && parsed.mode) mode = parsed.mode;\n        } catch (e) {}\n        mode = String(mode).trim().toLowerCase();\n    } else if (mode && mode.mode) {\n        mode = String(mode.mode).trim().toLowerCase();\n    }\n\n    if (mode !== 'presence' && mode !== 'absence') {\n        node.status({ fill: 'yellow', shape: 'ring', text: 'invalid mode' });\n        return null;\n    }\n\n    flow.set('mode', mode);\n    node.status({\n        fill: mode === 'absence' ? 'red' : 'blue',\n        shape: 'dot',\n        text: 'mode: ' + mode\n    });\n} else if (msg.topic === 'homeiq/platform/settings') {\n    let settings = msg.payload;\n    if (typeof settings === 'string') {\n        try {\n            settings = JSON.parse(settings);\n        } catch (e) {\n            node.status({ fill: 'yellow', shape: 'ring', text: 'invalid settings' });\n            return null;\n        }\n    }\n    if (settings && typeof settings === 'object') {\n        flow.set('settings', settings);\n        node.status({ fill: 'blue', shape: 'dot', text: 'settings updated' });\n    }\n}\n\nreturn null;",
+        "func": "let lightCmd = null;\nlet alert = null;\nlet heatingTrigger = null;\nfunction queueHeating() {\n    const last = flow.get('last_measurement');\n    if (last) heatingTrigger = {payload:last};\n}\nfunction applyMode(mode) {\n    const previous = flow.get('mode');\n    if (previous === mode) return;\n    flow.set('mode', mode);\n    node.status({fill:mode === 'absence' ? 'red' : 'blue', shape:'dot', text:'mode: ' + mode});\n    if (mode === 'absence') {\n        if (flow.get('light') !== 'OFF') {\n            flow.set('light', 'OFF');\n            lightCmd = {payload:{device_id:'room_light', timestamp:new Date().toISOString(), state:'OFF'}};\n        }\n        if (flow.get('door_state') === 'open') {\n            alert = {payload:{device_id:'door_entree', timestamp:new Date().toISOString(), level:'critical', message:'INTRUSION: porte ouverte en mode absence!'}};\n        }\n    } else if (mode === 'presence' && flow.get('motion') === true && flow.get('light') !== 'ON') {\n        flow.set('light', 'ON');\n        lightCmd = {payload:{device_id:'room_light', timestamp:new Date().toISOString(), state:'ON'}};\n    }\n    queueHeating();\n}\nif (msg.topic === 'homeiq/platform/mode') {\n    let mode = msg.payload;\n    if (typeof mode === 'string') {\n        try { const parsed = JSON.parse(mode); if (parsed && parsed.mode) mode = parsed.mode; } catch (e) {}\n        mode = String(mode).trim().toLowerCase();\n    } else if (mode && mode.mode) {\n        mode = String(mode.mode).trim().toLowerCase();\n    }\n    if (mode !== 'presence' && mode !== 'absence') {\n        node.status({fill:'yellow', shape:'ring', text:'invalid mode'});\n        return [null, null, null];\n    }\n    applyMode(mode);\n} else if (msg.topic === 'homeiq/platform/settings') {\n    let settings = msg.payload;\n    if (typeof settings === 'string') {\n        try { settings = JSON.parse(settings); } catch (e) { node.status({fill:'yellow', shape:'ring', text:'invalid settings'}); return [null, null, null]; }\n    }\n    const low = Number(settings && settings.temp_low);\n    const high = Number(settings && settings.temp_high);\n    if (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) {\n        node.status({fill:'yellow', shape:'ring', text:'invalid settings'});\n        return [null, null, null];\n    }\n    flow.set('settings', {temp_low:low, temp_high:high});\n    node.status({fill:'blue', shape:'dot', text:'settings updated'});\n    queueHeating();\n}\nreturn [lightCmd, alert, heatingTrigger];",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -720,7 +732,7 @@
         "finalize": "",
         "libs": [],
         "x": 1030,
-        "y": 1360,
+        "y": 1560,
         "wires": [
             []
         ]
@@ -733,7 +745,7 @@
         "name": "",
         "info": "1. gha bach n3rfo wesh les capteurs khdamin homa hadok\n2. ila kant deconnection d chi capteur aytl3 OFFLINE",
         "x": 260,
-        "y": 1140,
+        "y": 1320,
         "wires": []
     },
     {
@@ -744,7 +756,7 @@
         "name": "",
         "info": "1. kayjih lmode (presence/absence) wles seuils mn homeiq/platform/#\n2. kaytsjlo b flow.set bach ybdel lcomportement d grps 1, 2, 3 directement",
         "x": 260,
-        "y": 1300,
+        "y": 1500,
         "wires": []
     },
     {
@@ -755,7 +767,7 @@
         "name": "",
         "info": "1. katjih letat reel li kayconfirmih chauffage w do 3la homeiq/room/+/state\n2. maj memoire d nodered bach yb9a dima ghadi synchro",
         "x": 260,
-        "y": 1580,
+        "y": 1860,
         "wires": []
     },
     {
@@ -773,7 +785,7 @@
         "rh": 0,
         "inputs": 0,
         "x": 320,
-        "y": 1640,
+        "y": 1920,
         "wires": [
             [
                 "08a443380a71a6b4"
@@ -786,7 +798,7 @@
         "z": "8a0ce361242a969e",
         "g": "0a2180dfa9833ac8",
         "name": "Remember state",
-        "func": "const data = msg.payload;\nif (!data || !data.state) {\n    //ila kan erreur\n    node.status({ fill: 'yellow', shape: 'ring', text: 'invalid state' });\n    return null;\n}\n\nconst state = String(data.state).toUpperCase();\n\nif (msg.topic.includes('/heating/')) {\n    flow.set('heating', state);\n    node.status({ fill: 'green', shape: 'dot', text: 'heating: ' + state });\n} else if (msg.topic.includes('/light/')) {\n    flow.set('light', state);\n    node.status({ fill: 'green', shape: 'dot', text: 'light: ' + state });\n}\n\nreturn null;",
+        "func": "const data = msg.payload;\nif (!data || typeof data.state !== 'string') {\n    node.status({fill:'yellow', shape:'ring', text:'invalid state'});\n    return null;\n}\nconst state = data.state.toUpperCase();\nif (state !== 'ON' && state !== 'OFF') {\n    node.status({fill:'yellow', shape:'ring', text:'invalid state'});\n    return null;\n}\nif (msg.topic.includes('/heating/')) {\n    flow.set('heating', state);\n    node.status({fill:'green', shape:'dot', text:'heating: ' + state});\n} else if (msg.topic.includes('/light/')) {\n    flow.set('light', state);\n    node.status({fill:'green', shape:'dot', text:'light: ' + state});\n}\nreturn null;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -794,7 +806,7 @@
         "finalize": "",
         "libs": [],
         "x": 1040,
-        "y": 1640,
+        "y": 1920,
         "wires": [
             []
         ]
@@ -822,10 +834,11 @@
         "payload": "absence",
         "payloadType": "str",
         "x": 580,
-        "y": 1420,
+        "y": 1620,
         "wires": [
             [
-                "d69c081cdf7c7088"
+                "d69c081cdf7c7088",
+                "c7f2098180972317"
             ]
         ]
     },
@@ -852,10 +865,11 @@
         "payload": "presence",
         "payloadType": "str",
         "x": 580,
-        "y": 1480,
+        "y": 1680,
         "wires": [
             [
-                "d69c081cdf7c7088"
+                "d69c081cdf7c7088",
+                "c7f2098180972317"
             ]
         ]
     },
@@ -881,6 +895,175 @@
         "type": "inject",
         "z": "8a0ce361242a969e",
         "g": "5655d9f5da103b53",
+        "name": "test door closed",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"device_id\": \"door_entree\", \"door\": \"closed\"}",
+        "payloadType": "json",
+        "x": 320,
+        "y": 1080,
+        "wires": [
+            [
+                "4256f26783c88493"
+            ]
+        ]
+    },
+    {
+        "id": "205aef6a9631d428",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Thresholds",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{   \"mode\": \"presence\",   \"temp_low\": \"19\",   \"temp_high\": \"21\" }",
+        "payloadType": "json",
+        "x": 320,
+        "y": 1760,
+        "wires": [
+            [
+                "92fa42950ed4f66f"
+            ]
+        ]
+    },
+    {
+        "id": "92fa42950ed4f66f",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Prepare settings",
+        "func": "const cmd = msg.payload || {};\nconst low = Number(cmd.temp_low);\nconst high = Number(cmd.temp_high);\nif (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) {\n    node.status({fill:'yellow', shape:'ring', text:'invalid thresholds'});\n    return null;\n}\nreturn {payload:{mode:flow.get('mode') || 'presence', temp_low:String(low), temp_high:String(high)}};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
+        "y": 1760,
+        "wires": [
+            [
+                "f9f21f25b3dd966b"
+            ]
+        ]
+    },
+    {
+        "id": "f9f21f25b3dd966b",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Settings set",
+        "topic": "homeiq/platform/settings",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1050,
+        "y": 1760,
+        "wires": []
+    },
+    {
+        "id": "c7f2098180972317",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "Mode Set",
+        "topic": "homeiq/platform/mode",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1060,
+        "y": 1660,
+        "wires": []
+    },
+    {
+        "id": "d0269f0c1e29be0c",
+        "type": "comment",
+        "z": "8a0ce361242a969e",
+        "g": "c11010509a006a6c",
+        "name": "",
+        "info": "ZDTHA BACH LADERT CHANGEMENT MANUEL MN MODERED T ACTUALISA TA F DASHBOARD",
+        "x": 1060,
+        "y": 1620,
+        "wires": []
+    },
+    {
+        "id": "4f96f0efe2aad109",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "da1df9e9f5629f29",
+        "name": "test mvt (OFF)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{   \"presence\": false}",
+        "payloadType": "json",
+        "x": 310,
+        "y": 760,
+        "wires": [
+            [
+                "341e21af62d5b958"
+            ]
+        ]
+    },
+    {
+        "id": "4256f26783c88493",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door command",
+        "func": "const cmd = msg.payload || {};\nconst door = (cmd.door === 'open' || cmd.door === 'closed')\n    ? cmd.door\n    : (flow.get('door_desired') || flow.get('door_state') || 'closed');\nconst autoClose = typeof cmd.auto_close === 'boolean' ? cmd.auto_close : !!flow.get('door_auto_close');\nflow.set('door_desired', door);\nflow.set('door_auto_close', autoClose);\nnode.status({fill:'green', shape:'dot', text:'door ' + door + ' auto=' + autoClose});\nreturn {payload:{door:door, auto_close:autoClose}};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
+        "y": 1100,
+        "wires": [
+            [
+                "cfdba8a190383a90"
+            ]
+        ]
+    },
+    {
+        "id": "7c79fa1d833acb54",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
         "name": "",
         "props": [
             {
@@ -888,8 +1071,7 @@
             },
             {
                 "p": "topic",
-                "v": "{\"device_id\": \"door_entree\", \"door\": \"closed\"}",
-                "vt": "json"
+                "vt": "str"
             }
         ],
         "repeat": "",
@@ -899,12 +1081,102 @@
         "topic": "",
         "payload": "",
         "payloadType": "date",
-        "x": 540,
-        "y": 1040,
+        "x": 300,
+        "y": 1140,
         "wires": [
             [
-                "4ea3fbe3aa31f610"
+                "4256f26783c88493"
             ]
+        ]
+    },
+    {
+        "id": "7852501454b598af",
+        "type": "inject",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 300,
+        "y": 1200,
+        "wires": [
+            [
+                "4256f26783c88493"
+            ]
+        ]
+    },
+    {
+        "id": "cfdba8a190383a90",
+        "type": "mqtt out",
+        "z": "8a0ce361242a969e",
+        "g": "5655d9f5da103b53",
+        "name": "Door Set",
+        "topic": "homeiq/entree/door/set",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "4c126376343cd344",
+        "x": 1040,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "f3541946f376c7d5",
+        "type": "mqtt in",
+        "z": "8a0ce361242a969e",
+        "g": "0a2180dfa9833ac8",
+        "name": "Door set",
+        "topic": "homeiq/entree/door/set",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "4c126376343cd344",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 300,
+        "y": 2000,
+        "wires": [
+            [
+                "9fef12d7fe7ad175"
+            ]
+        ]
+    },
+    {
+        "id": "9fef12d7fe7ad175",
+        "type": "function",
+        "z": "8a0ce361242a969e",
+        "g": "0a2180dfa9833ac8",
+        "name": "Door desired",
+        "func": "const data = msg.payload;\nif (!data || typeof data !== 'object') return null;\nif (data.door === 'open' || data.door === 'closed') flow.set('door_desired', data.door);\nif (typeof data.auto_close === 'boolean') flow.set('door_auto_close', data.auto_close);\nnode.status({fill:'green', shape:'dot', text:'door desired ' + (flow.get('door_desired') || '-')});\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1050,
+        "y": 2000,
+        "wires": [
+            []
         ]
     }
 ]
