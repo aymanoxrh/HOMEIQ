@@ -46,10 +46,6 @@ def init_db():
             CREATE TABLE IF NOT EXISTS events (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT, created_at TEXT
             );
-            CREATE INDEX IF NOT EXISTS idx_measurements_device_id
-                ON measurements(device_id, id DESC);
-            CREATE INDEX IF NOT EXISTS idx_events_message_created
-                ON events(message, created_at DESC);
         ''')
         for device_id, room, kind in DEVICES:
             initial = 'OFF' if kind in ('light', 'heating') else 'closed' if kind == 'door' else '-'
@@ -71,87 +67,44 @@ def get_settings():
 
 def update_setting(name, value):
     with connect_db() as conn:
-        conn.execute(
-            'INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)',
-            (name, str(value)),
-        )
+        conn.execute('INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)', (name, str(value)))
 
 
 def save_event(message):
     try:
         with connect_db() as conn:
-            conn.execute(
-                'INSERT INTO events (message, created_at) VALUES (?, ?)',
-                (message, now_str()),
-            )
+            conn.execute('INSERT INTO events (message, created_at) VALUES (?, ?)', (message, now_str()))
     except sqlite3.Error as error:
         print('Could not save event:', error, flush=True)
 
 
-def save_event_if_new(message, seconds=60):
-    try:
-        with connect_db() as conn:
-            row = conn.execute(
-                'SELECT created_at FROM events WHERE message = ? ORDER BY id DESC LIMIT 1',
-                (message,),
-            ).fetchone()
-            if row:
-                created = datetime.strptime(row['created_at'], '%Y-%m-%d %H:%M:%S')
-                if datetime.now() - created < timedelta(seconds=seconds):
-                    return False
-            conn.execute(
-                'INSERT INTO events (message, created_at) VALUES (?, ?)',
-                (message, now_str()),
-            )
-            return True
-    except (sqlite3.Error, ValueError) as error:
-        print('Could not save event:', error, flush=True)
-        return False
-
-
 def get_device(device_id):
     with connect_db() as conn:
-        return conn.execute(
-            'SELECT * FROM devices WHERE device_id = ?', (device_id,)
-        ).fetchone()
+        return conn.execute('SELECT * FROM devices WHERE device_id = ?', (device_id,)).fetchone()
 
 
 def update_device_status(device_id, status):
     with connect_db() as conn:
-        conn.execute(
-            'UPDATE devices SET status = ?, last_seen = ? WHERE device_id = ?',
-            (status, now_str(), device_id),
-        )
+        conn.execute('UPDATE devices SET status = ?, last_seen = ? WHERE device_id = ?', (status, now_str(), device_id))
 
 
 def update_device_desired(device_id, desired):
     with connect_db() as conn:
-        conn.execute(
-            'UPDATE devices SET desired = ? WHERE device_id = ?',
-            (desired, device_id),
-        )
+        conn.execute('UPDATE devices SET desired = ? WHERE device_id = ?', (desired, device_id))
 
 
 def update_device_reported(device_id, reported, last_value=None):
     with connect_db() as conn:
-        if last_value is not None:
-            conn.execute(
-                'UPDATE devices SET reported = ?, last_value = ?, status = ?, last_seen = ? WHERE device_id = ?',
-                (reported, last_value, 'online', now_str(), device_id),
-            )
-        else:
+        if last_value is None:
             conn.execute(
                 'UPDATE devices SET reported = ?, status = ?, last_seen = ? WHERE device_id = ?',
                 (reported, 'online', now_str(), device_id),
             )
-
-
-def update_device_last_value(device_id, last_value):
-    with connect_db() as conn:
-        conn.execute(
-            'UPDATE devices SET last_value = ?, status = ?, last_seen = ? WHERE device_id = ?',
-            (last_value, 'online', now_str(), device_id),
-        )
+        else:
+            conn.execute(
+                'UPDATE devices SET reported = ?, last_value = ?, status = ?, last_seen = ? WHERE device_id = ?',
+                (reported, last_value, 'online', now_str(), device_id),
+            )
 
 
 def save_measurement(device_id, summary, temperature=None, humidity=None, co2=None, presence=None, door=None):
@@ -176,9 +129,7 @@ def save_measurement(device_id, summary, temperature=None, humidity=None, co2=No
 def get_dashboard_data():
     with connect_db() as conn:
         devices = conn.execute('SELECT * FROM devices ORDER BY room, device_id').fetchall()
-        latest = conn.execute(
-            "SELECT * FROM measurements WHERE device_id = 'temp_room' ORDER BY id DESC LIMIT 1"
-        ).fetchone()
+        latest = conn.execute("SELECT * FROM measurements WHERE device_id = 'temp_room' ORDER BY id DESC LIMIT 1").fetchone()
         history = conn.execute('SELECT * FROM measurements ORDER BY id DESC LIMIT 20').fetchall()
         events = conn.execute('SELECT * FROM events ORDER BY id DESC LIMIT 20').fetchall()
         stats = conn.execute(
@@ -190,11 +141,7 @@ def get_dashboard_data():
     door = next((d for d in devices if d['device_id'] == 'door_entree'), None)
     alert_banner = None
     if settings.get('mode') == 'absence' and door and door['reported'] == 'open':
-        alert_banner = {
-            'title': 'ALERTE SÉCURITÉ',
-            'message': 'INTRUSION: porte ouverte en mode absence!',
-            'pill': 'INTRUSION',
-        }
+        alert_banner = {'title': 'ALERTE SÉCURITÉ', 'message': 'INTRUSION: porte ouverte en mode absence!', 'pill': 'INTRUSION'}
     elif latest:
         try:
             recorded = datetime.strptime(latest['recorded_at'], '%Y-%m-%d %H:%M:%S')
@@ -209,11 +156,7 @@ def get_dashboard_data():
         if fresh and latest['co2'] is not None and latest['co2'] > 1000:
             problems.append(f"CO2 {latest['co2']} ppm")
         if problems:
-            alert_banner = {
-                'title': 'ALERTE ENVIRONNEMENT',
-                'message': 'ALERTE: ' + ', '.join(problems),
-                'pill': 'ALERTE',
-            }
+            alert_banner = {'title': 'ALERTE ENVIRONNEMENT', 'message': 'ALERTE: ' + ', '.join(problems), 'pill': 'ALERTE'}
     return {
         'devices': devices,
         'latest': latest,
@@ -225,18 +168,14 @@ def get_dashboard_data():
     }
 
 
-def _row_to_dict(row):
-    return dict(row) if row is not None else None
-
-
 def get_state_payload():
     data = get_dashboard_data()
     return {
-        'devices': [_row_to_dict(row) for row in data['devices']],
-        'latest': _row_to_dict(data['latest']),
-        'history': [_row_to_dict(row) for row in data['history']],
-        'events': [_row_to_dict(row) for row in data['events']],
-        'stats': _row_to_dict(data['stats']),
+        'devices': [dict(row) for row in data['devices']],
+        'latest': dict(data['latest']) if data['latest'] else None,
+        'history': [dict(row) for row in data['history']],
+        'events': [dict(row) for row in data['events']],
+        'stats': dict(data['stats']) if data['stats'] else None,
         'settings': data['settings'],
         'alert_banner': data['alert_banner'],
     }

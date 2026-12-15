@@ -4,31 +4,13 @@
 <section class="login-wrap">
   <div class="login-card">
     <h1>HomeIQ</h1>
-    <p>Connectez-vous pour superviser les capteurs et piloter la maison.</p>
-
-    {% if error %}
-    <p class="error">{{ error }}</p>
-    {% endif %}
-
+    <p>Connectez-vous pour superviser et piloter la maison.</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <form class="stack" method="post">
-      <label>
-        Username
-        <input name="username" autocomplete="username" placeholder="aymane" required />
-      </label>
-      <label>
-        Password
-        <input
-          type="password"
-          name="password"
-          autocomplete="current-password"
-          placeholder="••••••••"
-          required
-        />
-      </label>
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
       <button class="button-full" type="submit">Se connecter</button>
     </form>
-
-    <p class="footer-note">Accès propriétaire sécurisé (OWNER_USER / OWNER_PASS)</p>
   </div>
 </section>
 {% endblock %}

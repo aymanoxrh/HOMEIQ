@@ -1,233 +1,284 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - HomeIQ{% endblock %}
-
 {% block content %}
-{% if events and ('INTRUSION' in events[0].message|upper or 'ALERTE' in events[0].message|upper) %}
-{% set is_intrusion = 'INTRUSION' in events[0].message|upper %}
-<section class="alert-banner" role="alert">
-  <div>
-    <strong>{{ 'ALERTE SÉCURITÉ' if is_intrusion else 'ALERTE ENVIRONNEMENT' }}</strong>
-    <p>{{ events[0].message }} ({{ events[0].created_at }})</p>
-  </div>
-  <span class="pill danger">{{ 'INTRUSION' if is_intrusion else 'ALERTE' }}</span>
-</section>
-{% endif %}
+<section id="alert-banner" class="alert-banner" role="alert" hidden></section>
 
 <section class="hero">
   <div>
     <h1>Votre maison, en direct.</h1>
-    <p>Les capteurs publient via MQTT, Node-RED exécute les règles automatiques et vous gardez le contrôle manuel ici.</p>
+    <p>MQTT transporte les mesures, Node-RED applique les règles, et ce dashboard reste synchronisé automatiquement.</p>
   </div>
-
-  <div class="mode-card {{ 'is-absence' if settings.mode == 'absence' else '' }}">
-    <p>
-      <span class="mode-label">Mode actuel</span><br>
-      <span class="mode-value">{{ settings.mode }}</span>
-    </p>
-    <form class="button-row" method="post" action="{{ url_for('mode') }}">
-      <button class="{{ '' if settings.mode == 'presence' else 'secondary' }}" name="mode" value="presence">Presence</button>
-      <button class="{{ 'danger' if settings.mode == 'absence' else 'secondary' }}" name="mode" value="absence">Absence</button>
-    </form>
+  <div class="mode-card">
+    <span>Mode actuel</span>
+    <strong id="mode-value">presence</strong>
+    <div class="segmented">
+      <button type="button" data-post="/mode" data-name="mode" data-value="presence" data-mode="presence">Presence</button>
+      <button type="button" data-post="/mode" data-name="mode" data-value="absence" data-mode="absence">Absence</button>
+    </div>
   </div>
 </section>
 
-<div class="grid">
-  <section class="card span-7">
-    <h2>Chambre / Salon</h2>
-    <p class="hint">Dernières mesures reçues du capteur <code>temp_room</code>.</p>
-    {% if latest %}
-      <div class="metric-grid">
-        <div class="metric">
-          <span>Température</span>
-          <strong>{{ latest.temperature }}&deg;C</strong>
-          <small>Reçu à {{ latest.recorded_at }}</small>
-        </div>
-        <div class="metric">
-          <span>Humidité</span>
-          <strong>{{ latest.humidity }}%</strong>
-          <small>Taux d'humidité ambiant</small>
-        </div>
-        <div class="metric">
-          <span>CO2</span>
-          <strong>{{ latest.co2 }}</strong>
-          <small>parts per million (ppm)</small>
-        </div>
-      </div>
-    {% else %}
-      <p class="empty">Aucune mesure reçue pour le moment. Patientez quelques secondes...</p>
-    {% endif %}
-
-    {% if stats and stats.avg_temp is not none %}
-      <div class="stats">
-        <span>Moyenne {{ '%.1f'|format(stats.avg_temp) }}&deg;C</span>
-        <span>Min {{ stats.min_temp }}&deg;C</span>
-        <span>Max {{ stats.max_temp }}&deg;C</span>
-      </div>
-    {% endif %}
-  </section>
-
-  <section class="card span-5">
-    <h2>Actions rapides &amp; Démo</h2>
-    <p class="hint">En mode Presence, le mouvement allume la lumière. En mode Absence, ouvrir la porte déclenche l'alerte intrusion.</p>
-    <div class="demo-actions">
-      <form method="post" action="{{ url_for('simulate', kind='presence') }}">
-        <button type="submit">Simuler présence (Couloir)</button>
-      </form>
-      <div class="demo-row">
-        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
-          <button class="warning" name="state" value="open" type="submit">Ouvrir porte</button>
-        </form>
-        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
-          <button class="secondary" name="state" value="closed" type="submit">Fermer porte</button>
-        </form>
-      </div>
-      <div class="demo-row">
-        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
-          <button class="secondary small" name="state" value="auto_close_on" type="submit">Auto-Close 10s : ON</button>
-        </form>
-        <form method="post" action="{{ url_for('command', device_id='door_entree') }}">
-          <button class="secondary small" name="state" value="auto_close_off" type="submit">Auto-Close 10s : OFF</button>
-        </form>
-      </div>
+<div class="layout">
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Chambre / Salon</h2><p id="climate-updated">En attente de mesures…</p></div>
+      <span class="device-code">temp_room</span>
     </div>
-  </section>
-
-  <section class="card span-12">
-    <h2>Appareils connectés</h2>
-    <p class="hint"><strong>Desired</strong> : ordre envoyé par Node-RED ou vous. <strong>Reported</strong> : état confirmé par l'appareil.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Appareil</th>
-            <th>Statut</th>
-            <th>Dernière valeur</th>
-            <th>Desired</th>
-            <th>Reported</th>
-            <th>Contrôle manuel</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in devices %}
-          <tr>
-            <td>
-              <span class="device-name">{{ d.device_id }}</span><br>
-              <span class="device-room">{{ d.room }} &bull; {{ d.type }}</span>
-            </td>
-            <td><span class="pill {{ d.status }}">{{ d.status }}</span></td>
-            <td>{{ d.last_value }}</td>
-            <td>
-              {% if d.desired == 'ON' %}<span class="pill on">ON</span>
-              {% elif d.desired == 'OFF' %}<span class="pill off">OFF</span>
-              {% elif d.desired == 'open' %}<span class="pill open">open</span>
-              {% elif d.desired == 'closed' %}<span class="pill closed">closed</span>
-              {% else %}<span class="pill neutral">{{ d.desired }}</span>{% endif %}
-            </td>
-            <td>
-              {% if d.reported == 'ON' %}<span class="pill on">ON</span>
-              {% elif d.reported == 'OFF' %}<span class="pill off">OFF</span>
-              {% elif d.reported == 'open' %}<span class="pill open">open</span>
-              {% elif d.reported == 'closed' %}<span class="pill closed">closed</span>
-              {% else %}<span class="pill neutral">{{ d.reported }}</span>{% endif %}
-            </td>
-            <td>
-              {% if d.type in ('light', 'heating') %}
-                <form class="inline-form" method="post" action="{{ url_for('command', device_id=d.device_id) }}">
-                  <button class="small" name="state" value="ON">ON</button>
-                  <button class="small secondary" name="state" value="OFF">OFF</button>
-                </form>
-              {% elif d.type == 'door' %}
-                <form class="inline-form" method="post" action="{{ url_for('command', device_id=d.device_id) }}">
-                  <button class="small warning" name="state" value="open">Ouvrir</button>
-                  <button class="small secondary" name="state" value="closed">Fermer</button>
-                </form>
-              {% else %}
-                <span class="device-room">Capteur</span>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="metrics">
+      <div><span>Température</span><strong id="metric-temperature">—</strong></div>
+      <div><span>Humidité</span><strong id="metric-humidity">—</strong></div>
+      <div><span>CO2</span><strong id="metric-co2">—</strong></div>
     </div>
+    <p id="climate-stats" class="muted"></p>
   </section>
 
-  <section class="card span-5">
+  <section class="card">
     <h2>Seuils de chauffage</h2>
-    <p class="hint">Hystérésis Node-RED pour éviter les déclenchements incessants. En mode Absence, les seuils baissent de 3&deg;C.</p>
-    <form class="stack" method="post" action="{{ url_for('settings') }}">
+    <p class="muted">Hystérésis Node-RED. En Absence, les seuils effectifs baissent de 3°C.</p>
+    <p id="settings-error" class="error" hidden></p>
+    <form id="thresholds-form" class="stack">
       <div class="field-grid">
-        <label>Allumer sous (&deg;C)
-          <input name="temp_low" inputmode="decimal" value="{{ settings.temp_low }}" required>
-        </label>
-        <label>Couper au-dessus (&deg;C)
-          <input name="temp_high" inputmode="decimal" value="{{ settings.temp_high }}" required>
-        </label>
+        <label>Allumer sous (°C)<input id="temp-low" name="temp_low" type="number" min="5" max="35" step="0.1" required></label>
+        <label>Couper au-dessus (°C)<input id="temp-high" name="temp_high" type="number" min="5" max="35" step="0.1" required></label>
       </div>
       <button type="submit">Enregistrer les seuils</button>
     </form>
   </section>
+</div>
 
-  <section class="card span-7">
-    <h2>Journal des événements &amp; alertes</h2>
-    <p class="hint">Commandes manuelles, changements de mode et alertes de sécurité.</p>
-    <div class="event-list">
-      {% for e in events %}
-        <article class="event {{ 'is-alert' if ('INTRUSION' in e.message|upper or 'ALERTE' in e.message|upper) else '' }}">
-          <time>{{ e.created_at }}</time>
-          <p>{{ e.message }}</p>
-        </article>
-      {% else %}
-        <p class="empty">Aucun événement enregistré.</p>
-      {% endfor %}
-    </div>
+<section class="section">
+  <div class="section-head">
+    <div><h2>Appareils</h2><p>Desired est l’ordre demandé, Reported est l’état confirmé par l’appareil.</p></div>
+    <span id="sync-status" class="muted"></span>
+  </div>
+  <div id="devices" class="device-grid"></div>
+</section>
+
+<div class="layout">
+  <section class="card">
+    <h2>Événements &amp; alertes</h2>
+    <div id="events" class="event-list"></div>
   </section>
-
-  <section class="card span-12">
+  <section class="card">
     <h2>Historique récent</h2>
-    <p class="hint">Les 20 dernières mesures enregistrées dans SQLite.</p>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Heure</th>
-            <th>Appareil</th>
-            <th>Température</th>
-            <th>Humidité</th>
-            <th>CO2</th>
-            <th>Présence</th>
-            <th>Porte</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for r in history %}
-          <tr>
-            <td>{{ r.recorded_at }}</td>
-            <td>{{ r.device_id }}</td>
-            <td>{{ r.temperature ~ ' °C' if r.temperature is not none else '-' }}</td>
-            <td>{{ r.humidity ~ ' %' if r.humidity is not none else '-' }}</td>
-            <td>{{ r.co2 if r.co2 is not none else '-' }}</td>
-            <td>{{ r.presence if r.presence is not none else '-' }}</td>
-            <td>{{ r.door or '-' }}</td>
-          </tr>
-          {% else %}
-          <tr><td colspan="7">Aucune mesure enregistrée pour le moment.</td></tr>
-          {% endfor %}
-        </tbody>
+        <thead><tr><th>Heure</th><th>Appareil</th><th>Valeur</th></tr></thead>
+        <tbody id="history"></tbody>
       </table>
     </div>
   </section>
 </div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script id="initial-state" type="application/json">{{ initial_state|tojson }}</script>
 {% endblock %}
 
 {% block scripts %}
 <script>
-  // Recharge toutes les 10s sans couper la saisie dans les champs input
-  setInterval(() => {
-    const active = document.activeElement;
-    if (!active || !["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName)) {
-      window.location.reload();
-    }
-  }, 10000);
+const labels = {
+  temp_room: 'Température',
+  room_light: 'Lumière',
+  heating_room: 'Chauffage',
+  mvt_couloir: 'Mouvement',
+  door_entree: "Porte d'entrée"
+};
+const order = ['temp_room', 'room_light', 'heating_room', 'mvt_couloir', 'door_entree'];
+let thresholdsDirty = false;
+let polling = false;
+let toastTimer = null;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]));
+}
+
+function pill(value) {
+  const classes = {ON: 'on', OFF: 'off', open: 'open', closed: 'closed', online: 'online', offline: 'offline'};
+  return `<span class="pill ${classes[value] || 'neutral'}">${escapeHtml(value)}</span>`;
+}
+
+function controls(device, settings) {
+  if (device.type === 'light' || device.type === 'heating') {
+    return `<div class="button-row">
+      <button type="button" data-post="/command/${device.device_id}" data-name="state" data-value="ON">ON</button>
+      <button type="button" class="secondary" data-post="/command/${device.device_id}" data-name="state" data-value="OFF">OFF</button>
+    </div>`;
+  }
+  if (device.type === 'door') {
+    const autoClose = settings.door_auto_close === 'true';
+    return `<div class="button-row">
+      <button type="button" class="warning" data-post="/command/door_entree" data-name="state" data-value="open">Ouvrir</button>
+      <button type="button" class="secondary" data-post="/command/door_entree" data-name="state" data-value="closed">Fermer</button>
+      <button type="button" class="${autoClose ? 'danger' : 'secondary'}" data-post="/command/door_entree" data-name="state" data-value="${autoClose ? 'auto_close_off' : 'auto_close_on'}">Auto-Close 10s : ${autoClose ? 'ON' : 'OFF'}</button>
+    </div>`;
+  }
+  if (device.type === 'motion') {
+    return `<div class="button-row">
+      <button type="button" data-post="/simulate/presence">Simuler présence</button>
+      <button type="button" class="secondary" data-post="/simulate/absence">Simuler absence</button>
+    </div>`;
+  }
+  return '<span class="muted">Capteur</span>';
+}
+
+function render(state) {
+  const settings = state.settings || {};
+  const banner = document.getElementById('alert-banner');
+  if (state.alert_banner) {
+    banner.hidden = false;
+    banner.innerHTML = `<div><strong>${escapeHtml(state.alert_banner.title)}</strong><p>${escapeHtml(state.alert_banner.message)}</p></div><span class="pill danger">${escapeHtml(state.alert_banner.pill)}</span>`;
+  } else {
+    banner.hidden = true;
+    banner.innerHTML = '';
+  }
+
+  document.getElementById('mode-value').textContent = settings.mode || 'presence';
+  document.querySelectorAll('[data-mode]').forEach(button => {
+    const active = button.dataset.mode === settings.mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  const latest = state.latest;
+  document.getElementById('metric-temperature').textContent = latest ? `${latest.temperature}°C` : '—';
+  document.getElementById('metric-humidity').textContent = latest ? `${latest.humidity}%` : '—';
+  document.getElementById('metric-co2').textContent = latest ? `${latest.co2} ppm` : '—';
+  document.getElementById('climate-updated').textContent = latest ? `Reçu à ${latest.recorded_at}` : 'En attente de mesures…';
+  const stats = state.stats;
+  document.getElementById('climate-stats').textContent = stats && stats.avg_temp !== null
+    ? `Moyenne ${Number(stats.avg_temp).toFixed(1)}°C · Min ${stats.min_temp}°C · Max ${stats.max_temp}°C`
+    : '';
+
+  const low = document.getElementById('temp-low');
+  const high = document.getElementById('temp-high');
+  if (!thresholdsDirty && document.activeElement !== low && document.activeElement !== high) {
+    low.value = settings.temp_low ?? '';
+    high.value = settings.temp_high ?? '';
+  }
+
+  const devices = [...(state.devices || [])].sort((a, b) => order.indexOf(a.device_id) - order.indexOf(b.device_id));
+  document.getElementById('devices').innerHTML = devices.map(device => {
+    const stateRows = ['light', 'heating', 'door'].includes(device.type)
+      ? `<div class="state-row"><span>Desired</span>${pill(device.desired)}</div><div class="state-row"><span>Reported</span>${pill(device.reported)}</div>`
+      : '';
+    return `<article class="device-card">
+      <div class="device-head">
+        <div><h3>${escapeHtml(labels[device.device_id] || device.device_id)}</h3><p>${escapeHtml(device.room)} · ${escapeHtml(device.device_id)}</p></div>
+        ${pill(device.status)}
+      </div>
+      <p class="last-value">${escapeHtml(device.last_value)}</p>
+      ${stateRows}
+      ${controls(device, settings)}
+    </article>`;
+  }).join('');
+
+  document.getElementById('events').innerHTML = (state.events || []).length
+    ? state.events.map(event => {
+        const alert = /INTRUSION|ALERTE/.test(String(event.message).toUpperCase());
+        return `<article class="event ${alert ? 'is-alert' : ''}"><time>${escapeHtml(event.created_at)}</time><p>${escapeHtml(event.message)}</p></article>`;
+      }).join('')
+    : '<p class="muted">Aucun événement enregistré.</p>';
+
+  document.getElementById('history').innerHTML = (state.history || []).length
+    ? state.history.map(row => {
+        let value = '-';
+        if (row.temperature !== null) value = `${row.temperature}°C, ${row.humidity}%, ${row.co2} ppm`;
+        else if (row.presence !== null) value = row.presence ? 'Présence' : 'Aucune présence';
+        else if (row.door) value = row.door;
+        return `<tr><td>${escapeHtml(row.recorded_at)}</td><td>${escapeHtml(row.device_id)}</td><td>${escapeHtml(value)}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="3">Aucune mesure enregistrée.</td></tr>';
+
+  const mqttStatus = document.getElementById('mqtt-status');
+  if (mqttStatus) {
+    mqttStatus.textContent = state.mqtt_connected ? 'MQTT connecté' : 'MQTT déconnecté';
+    mqttStatus.classList.toggle('is-offline', !state.mqtt_connected);
+  }
+  document.getElementById('sync-status').textContent = `Mis à jour à ${new Date().toLocaleTimeString('fr-FR')}`;
+}
+
+function showToast(message, isError = false) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.toggle('is-error', isError);
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+}
+
+async function post(url, params, button) {
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams(params)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) { window.location.href = '/login'; return; }
+    if (!response.ok) throw new Error(data.error || 'Action refusée');
+    render(data);
+    showToast('Synchronisé');
+  } catch (error) {
+    showToast(error.message, true);
+    throw error;
+  } finally {
+    if (button && document.contains(button)) button.disabled = false;
+  }
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-post]');
+  if (!button) return;
+  const params = {};
+  if (button.dataset.name) params[button.dataset.name] = button.dataset.value;
+  post(button.dataset.post, params, button).catch(() => {});
+});
+
+document.getElementById('thresholds-form').addEventListener('input', () => {
+  thresholdsDirty = true;
+  document.getElementById('settings-error').hidden = true;
+});
+
+document.getElementById('thresholds-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  try {
+    await post('/settings', {
+      temp_low: document.getElementById('temp-low').value,
+      temp_high: document.getElementById('temp-high').value
+    }, button);
+    thresholdsDirty = false;
+  } catch (error) {
+    const box = document.getElementById('settings-error');
+    box.textContent = error.message;
+    box.hidden = false;
+  }
+});
+
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const response = await fetch('/api/state', {headers: {'Accept': 'application/json'}});
+    if (response.status === 401) { window.location.href = '/login'; return; }
+    if (response.ok) render(await response.json());
+  } catch (error) {
+    const mqttStatus = document.getElementById('mqtt-status');
+    if (mqttStatus) mqttStatus.textContent = 'Reconnexion…';
+  } finally {
+    polling = false;
+  }
+}
+
+try {
+  render(JSON.parse(document.getElementById('initial-state').textContent));
+} catch (error) {
+  poll();
+}
+setInterval(poll, 2000);
 </script>
 {% endblock %}
