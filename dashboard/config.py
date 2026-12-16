@@ -1,15 +1,15 @@
 import os
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'homeiq-dev-secret-change-me')
+SECRET_KEY = os.environ.get('SECRET_KEY', 'AYMANERAHHAOUI@LHAOUCHIMED')
 DB_PATH = os.environ.get('DB_PATH', '/dbase/homeiq.db')
 
-OWNER_USER = os.environ.get('OWNER_USER') or os.environ.get('ADMIN_USERNAME', 'aymane')
-OWNER_PASS = os.environ.get('OWNER_PASS') or os.environ.get('ADMIN_PASSWORD', 'aymane')
+OWNER_USER = os.environ.get('OWNER_USER')
+OWNER_PASS = os.environ.get('OWNER_PASS')
 
 MQTT_HOST = os.environ.get('MQTT_HOST', 'broker')
 MQTT_PORT = int(os.environ.get('MQTT_PORT', '1883'))
-MQTT_USER = os.environ.get('MQTT_USER') or os.environ.get('MQTT_USERNAME', 'home')
-MQTT_PASS = os.environ.get('MQTT_PASS') or os.environ.get('MQTT_PASSWORD', '')
+MQTT_USER = os.environ.get('MQTT_USER')
+MQTT_PASS = os.environ.get('MQTT_PASS')
 
 DEVICES = [
     ('temp_room', 'Chambre', 'temperature'),
