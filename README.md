@@ -54,7 +54,7 @@
 > *Highlights:* Walkthrough of the 6 flow groups, heating hysteresis (with automatic `-3°C` setback in Absence mode), motion-triggered lighting, environmental threshold alerts, and instant bidirectional sync between Node-RED and the Dashboard.
 >
 > ```text
-> [ Paste GitHub video link or GIF here: ./docs/demo-nodered.mp4 ]
+> https://github.com/aymanoxrh/Smart-house/issues/1#issue-7068639476
 > ```
 
 ### 3. IoT Simulator & MQTT CLI Testing (LWT)
