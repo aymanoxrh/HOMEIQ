@@ -44,7 +44,7 @@
 > *Highlights:* Owner login, live climate telemetry (Temperature, Humidity, CO₂ + Avg/Min/Max stats), `Desired` vs. `Reported` state badges, manual actuator controls, **Auto-Close 10s** door toggle, and live **`INTRUSION`** security alert banner in Absence mode.
 >
 > ```text
-> [ Paste GitHub video link or GIF here: ./docs/demo-dashboard.mp4 ]
+https://github.com/user-attachments/assets/5154910a-f2c0-4fcd-b90d-dcf01080e7fe
 > ```
 
 ### 2. Node-RED — Automation Flows & Bidirectional Sync
