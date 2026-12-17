@@ -9,5 +9,5 @@ COPY . .
 
 EXPOSE 80
 
-# 1 seul worker obligatoire pour éviter plusieurs clients MQTT avec le même client_id
+# ضروري يكون غير worker واحد باش ما يوقعش مشكل ويكونو بزاف ديال لي clients MQTT بنفس الـ client_id
 CMD ["gunicorn", "-w", "1", "--threads", "4", "-b", "0.0.0.0:80", "app:app"]
