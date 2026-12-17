@@ -8,10 +8,6 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard') if session.logged_in else url_for('login') }}">
-      <span class="brand-mark">HQ</span>
-      <span><strong>HomeIQ</strong><small>Supervision MQTT &amp; Node-RED</small></span>
-    </a>
     {% if session.logged_in %}
     <div class="topbar-actions">
       <span id="mqtt-status" class="live-badge">En direct</span>
