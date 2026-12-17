@@ -6,10 +6,12 @@ import sqlite3
 from config import DB_PATH, DEFAULT_SETTINGS, DEVICES
 
 
+# دالة كتعطينا الوقت والتاريخ الحاليين بפורما مقادة
 def now_str():
     return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 
+# دالة كتفتح الاتصال مع قاعدة البيانات (SQLite) وكتسدو بوحدها من بعد ما تسالي
 @contextmanager
 def connect_db():
     conn = sqlite3.connect(DB_PATH, timeout=10)
@@ -24,6 +26,7 @@ def connect_db():
         conn.close()
 
 
+# دالة كتقاد المجلد والجداول ديال قاعدة البيانات إلا ما كانوش ديجا كاينين
 def init_db():
     db_dir = os.path.dirname(DB_PATH)
     if db_dir:
@@ -47,16 +50,19 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT, created_at TEXT
             );
         ''')
+        # كندخلو الأجهزة الأساسية ديال الدار للجدول
         for device_id, room, kind in DEVICES:
             initial = 'OFF' if kind in ('light', 'heating') else 'closed' if kind == 'door' else '-'
             conn.execute(
                 'INSERT OR IGNORE INTO devices VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
                 (device_id, room, kind, 'offline', initial, initial, '-', '-'),
             )
+        # كندخلو الإعدادات الافتراضية
         for name, value in DEFAULT_SETTINGS.items():
             conn.execute('INSERT OR IGNORE INTO settings VALUES (?, ?)', (name, value))
 
 
+# كتجيب كاع الإعدادات اللي مسجلين
 def get_settings():
     with connect_db() as conn:
         rows = conn.execute('SELECT name, value FROM settings').fetchall()
@@ -65,11 +71,13 @@ def get_settings():
     return settings
 
 
+# كتبدل ولا كتزيد شي إعداد جديد
 def update_setting(name, value):
     with connect_db() as conn:
         conn.execute('INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)', (name, str(value)))
 
 
+# كتسجل الأحداث والتنبيهات فجدول events
 def save_event(message):
     try:
         with connect_db() as conn:
@@ -78,21 +86,25 @@ def save_event(message):
         print('Could not save event:', error, flush=True)
 
 
+# كتجيب المعلومات ديال جهاز واحد بالـ id ديالو
 def get_device(device_id):
     with connect_db() as conn:
         return conn.execute('SELECT * FROM devices WHERE device_id = ?', (device_id,)).fetchone()
 
 
+# كتحدث حالة الاتصال ديال الجهاز (online / offline)
 def update_device_status(device_id, status):
     with connect_db() as conn:
         conn.execute('UPDATE devices SET status = ?, last_seen = ? WHERE device_id = ?', (status, now_str(), device_id))
 
 
+# كتحدث الحالة اللي بغينا الجهاز يكون عليها (الأمر اللي صيفطنا)
 def update_device_desired(device_id, desired):
     with connect_db() as conn:
         conn.execute('UPDATE devices SET desired = ? WHERE device_id = ?', (desired, device_id))
 
 
+# كتحدث الحالة الحقيقية اللي جاوب بها الجهاز
 def update_device_reported(device_id, reported, last_value=None):
     with connect_db() as conn:
         if last_value is None:
@@ -107,6 +119,7 @@ def update_device_reported(device_id, reported, last_value=None):
             )
 
 
+# كتسجل القياسات الجديدة ديال الكابتورات (الحرارة، الرطوبة، CO2، الحركة، والباب)
 def save_measurement(device_id, summary, temperature=None, humidity=None, co2=None, presence=None, door=None):
     ts = now_str()
     with connect_db() as conn:
@@ -126,6 +139,7 @@ def save_measurement(device_id, summary, temperature=None, humidity=None, co2=No
             )
 
 
+# كتجمع كاع الداتا اللي كتحتاجها الـ Dashboard وكتشوف واش كاين شي خطر/تنبيه
 def get_dashboard_data():
     with connect_db() as conn:
         devices = conn.execute('SELECT * FROM devices ORDER BY room, device_id').fetchall()
@@ -140,8 +154,10 @@ def get_dashboard_data():
     settings.update({row['name']: row['value'] for row in setting_rows})
     door = next((d for d in devices if d['device_id'] == 'door_entree'), None)
     alert_banner = None
+    # تنبيه إلا تحل الباب والسيسطيم فوضع الغياب (absence)
     if settings.get('mode') == 'absence' and door and door['reported'] == 'open':
         alert_banner = {'title': 'ALERTE SÉCURITÉ', 'message': 'INTRUSION: porte ouverte en mode absence!', 'pill': 'INTRUSION'}
+    # تنبيهات إلا كانت الحرارة، الرطوبة، ولا CO2 طالعين بزاف (والقراءة جديدة قل من 30 ثانية)
     elif latest:
         try:
             recorded = datetime.strptime(latest['recorded_at'], '%Y-%m-%d %H:%M:%S')
@@ -168,6 +184,7 @@ def get_dashboard_data():
     }
 
 
+# كتحول الداتا ديال الـ Dashboard لـ dictionaries باش تسهل نصيفطوها بصيغة JSON
 def get_state_payload():
     data = get_dashboard_data()
     return {
