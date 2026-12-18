@@ -35,9 +35,9 @@ def run_temperature_sensor():
         else:
             temperature -= random.uniform(0.5, 0.9)
 
-        temperature = round(max(14.0, min(33.0, temperature)), 1)
-        humidity = round(max(35.0, min(82.0, humidity + random.uniform(-2.0, 2.0))), 1)
-        co2 = int(max(420, min(1150, co2 + random.randint(-30, 40))))
+        temperature = round(max(14.0, min(31.5, temperature)), 1)
+        humidity = round(max(35.0, min(77.0, humidity + random.uniform(-2.0, 2.0))), 1)
+        co2 = int(max(420, min(1040, co2 + random.randint(-30, 30))))
 
         if client.is_connected():
             payload = {

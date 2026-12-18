@@ -24,7 +24,6 @@
             "20c3c6b5078616c4",
             "c4f4e0a5134594cb",
             "a56aac2156988f2a",
-            "f7bb58652d9982da",
             "eeb66f5afcaf1159",
             "64969671e1a2e5ce",
             "80226c8885a5fec0",
@@ -267,8 +266,7 @@
         "y": 300,
         "wires": [
             [
-                "c4f4e0a5134594cb",
-                "f7bb58652d9982da"
+                "c4f4e0a5134594cb"
             ]
         ]
     },
@@ -278,19 +276,18 @@
         "z": "8a0ce361242a969e",
         "g": "6bf8aa5dd961405a",
         "name": "Heating hysteresis",
-        "func": "const data = msg.payload;\nif (!data || typeof data.temperature !== 'number' || !Number.isFinite(data.temperature)) {\n    node.status({fill:'yellow', shape:'ring', text:'invalid message'});\n    return [null, null];\n}\nconst nowMs = Date.now();\nconst now = new Date(nowMs).toISOString();\nconst devId = data.device_id || 'temp_room';\nflow.set('last_measurement', {\n    device_id: devId,\n    timestamp: data.timestamp || now,\n    temperature: data.temperature,\n    humidity: typeof data.humidity === 'number' ? data.humidity : null,\n    co2: typeof data.co2 === 'number' ? data.co2 : null\n});\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low);\nlet high = Number(s.temp_high);\nif (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) { low = 19; high = 21; }\nif (mode === 'absence') { low -= 3; high -= 3; }\nconst checks = [\n    {key:'temp', bad:data.temperature > 30, level:'critical', message:'ALERTE: température ' + data.temperature + ' °C'},\n    {key:'humidity', bad:typeof data.humidity === 'number' && data.humidity > 75, level:'warning', message:'ALERTE: humidité ' + data.humidity + ' %'},\n    {key:'co2', bad:typeof data.co2 === 'number' && data.co2 > 1000, level:'warning', message:'ALERTE: CO2 ' + data.co2 + ' ppm'}\n];\nconst alerts = [];\nfor (const check of checks) {\n    const activeKey = 'alert_active_' + check.key;\n    const lastKey = 'alert_last_' + check.key;\n    if (check.bad) {\n        const last = flow.get(lastKey) || 0;\n        if (!flow.get(activeKey) || nowMs - last >= 300000) {\n            alerts.push({payload:{device_id:devId, timestamp:now, level:check.level, message:check.message}});\n            flow.set(lastKey, nowMs);\n        }\n        flow.set(activeKey, true);\n    } else {\n        flow.set(activeKey, false);\n    }\n}\nlet wanted = null;\nif (data.temperature < low) wanted = 'ON';\nelse if (data.temperature > high) wanted = 'OFF';\nif (!wanted || flow.get('heating') === wanted) return [null, alerts.length ? alerts : null];\nflow.set('heating', wanted);\nnode.status({fill:'green', shape:'dot', text:'heating ' + wanted});\nconst cmd = {payload:{device_id:'heating_room', timestamp:now, temp:data.temperature, state:wanted}};\nreturn [cmd, alerts.length ? alerts : null];",
+        "func": "const data = msg.payload;\n// 1. Validation du message li jay mn sensor\nif (!data || typeof data.temperature !== 'number' || !Number.isFinite(data.temperature)) {\n    node.status({fill:'yellow', shape:'ring', text:'invalid message'});\n    return [null, null];\n}\nconst nowMs = Date.now();\nconst now = new Date(nowMs).toISOString();\nconst devId = data.device_id || 'temp_room';\nflow.set('last_measurement', {\n    device_id: devId,\n    timestamp: data.timestamp || now,\n    temperature: data.temperature,\n    humidity: typeof data.humidity === 'number' ? data.humidity : null,\n    co2: typeof data.co2 === 'number' ? data.co2 : null\n});\n// kan7sbo les seuils de temp w par def '19C 21C'\nconst mode = flow.get('mode') || 'presence';\nconst s = flow.get('settings') || {};\nlet low = Number(s.temp_low);\nlet high = Number(s.temp_high);\nif (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) { low = 19; high = 21; }\n\n// En mode absence, kan9sso b 3C\nif (mode === 'absence') { low -= 3; high -= 3; }\n\n// verif des seuils d'alerte\nconst checks = [\n    {key:'temp', bad:data.temperature > 30, level:'critical', message:'ALERTE: température ' + data.temperature + ' °C'},\n    {key:'humidity', bad:typeof data.humidity === 'number' && data.humidity > 75, level:'warning', message:'ALERTE: humidité ' + data.humidity + ' %'},\n    {key:'co2', bad:typeof data.co2 === 'number' && data.co2 > 1000, level:'warning', message:'ALERTE: CO2 ' + data.co2 + ' ppm'}\n];\nconst alerts = [];\nfor (const check of checks) {\n    const activeKey = 'alert_active_' + check.key;\n    const lastKey = 'alert_last_' + check.key;\n    if (check.bad) {\n        const last = flow.get(lastKey) || 0;\n        if (!flow.get(activeKey) || nowMs - last >= 300000) {\n            alerts.push({payload:{device_id:devId, timestamp:now, level:check.level, message:check.message}});\n            flow.set(lastKey, nowMs);\n        }\n        flow.set(activeKey, true);\n    } else {\n        flow.set(activeKey, false);\n    }\n}\nlet wanted = null;\n\n// decision chauffage\nif (data.temperature < low) wanted = 'ON';\nelse if (data.temperature > high) wanted = 'OFF';\n\n// Si aucun changement detat\nif (!wanted || flow.get('heating') === wanted) return [null, alerts.length ? alerts : null];\n\n// maj de letat wnsifto la commande au chauffage\nflow.set('heating', wanted);\nnode.status({fill:'green', shape:'dot', text:'heating ' + wanted});\nconst cmd = {payload:{device_id:'heating_room', timestamp:now, temp:data.temperature, state:wanted}};\nreturn [cmd, alerts.length ? alerts : null];",
         "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 650,
-        "y": 360,
+        "x": 690,
+        "y": 320,
         "wires": [
             [
-                "a56aac2156988f2a",
-                "f7d6a415ee61607f"
+                "a56aac2156988f2a"
             ],
             [
                 "eeb66f5afcaf1159",
@@ -315,24 +312,6 @@
         "broker": "4c126376343cd344",
         "x": 1050,
         "y": 280,
-        "wires": []
-    },
-    {
-        "id": "f7bb58652d9982da",
-        "type": "debug",
-        "z": "8a0ce361242a969e",
-        "g": "6bf8aa5dd961405a",
-        "name": "Measurements",
-        "active": true,
-        "tosidebar": true,
-        "console": false,
-        "tostatus": false,
-        "complete": "payload",
-        "targetType": "msg",
-        "statusVal": "",
-        "statusType": "auto",
-        "x": 660,
-        "y": 240,
         "wires": []
     },
     {
@@ -877,13 +856,15 @@
         "id": "f7d6a415ee61607f",
         "type": "debug",
         "z": "8a0ce361242a969e",
+        "d": true,
         "g": "6bf8aa5dd961405a",
         "name": "debug 1",
         "active": true,
         "tosidebar": true,
         "console": false,
         "tostatus": false,
-        "complete": "false",
+        "complete": "payload",
+        "targetType": "msg",
         "statusVal": "",
         "statusType": "auto",
         "x": 1040,
