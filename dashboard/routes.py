@@ -8,9 +8,11 @@ import database as db
 import mqtt_service
 from config import COMMAND_TOPICS, OWNER_PASS, OWNER_USER
 
+# Kanhachiw l-mot de passe dyal moul l-7sab bach ybqa sécurisé
 OWNER_HASH = generate_password_hash(OWNER_PASS)
 
 
+# Decorator katchouf wach l-user mconnecti qbel ma ydkhol l chi safha
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -20,11 +22,14 @@ def login_required(view):
     return wrapped
 
 
+# Katjme3 l-7ala dyal MQTT o ga3 data dyal DB bach nsefetoha b JSON
 def _state_payload():
     return {'ok': True, 'mqtt_connected': mqtt_service.is_connected(), **db.get_state_payload()}
 
 
+# Dala katsejel ga3 les routes (safhat o les APIs) dyal l-application
 def register_routes(app):
+    # Safhat login: katverifi username o mot de passe
     @app.route('/login', methods=['GET', 'POST'])
     def login():
         error = None
@@ -37,22 +42,26 @@ def register_routes(app):
             error = 'Identifiant ou mot de passe incorrect.'
         return render_template('login.html', error=error)
 
+    # Katkhrrej l-user mn l-7sab (katmseh session)
     @app.route('/logout')
     def logout():
         session.clear()
         return redirect(url_for('login'))
 
+    # Safha ra2isiya dyal l-Dashboard
     @app.route('/')
     @login_required
     def dashboard():
         return render_template('dashboard.html', initial_state=_state_payload())
 
+    # API kat3ti data jdida l l-Dashboard bach ytupdate automatiquement
     @app.route('/api/state')
     def api_state():
         if not session.get('logged_in'):
             return jsonify({'ok': False, 'error': 'Non connecté'}), 401
         return jsonify(_state_payload())
 
+    # Katstqbel les commandes dyal l-user (dow, chauffage, bab) o katsefetohom l MQTT
     @app.route('/command/<device_id>', methods=['POST'])
     @login_required
     def command(device_id):
@@ -65,6 +74,7 @@ def register_routes(app):
             abort(400)
         return jsonify(_state_payload())
 
+    # Katbeddel l-mode dyal dar (presence wla absence)
     @app.route('/mode', methods=['POST'])
     @login_required
     def mode():
@@ -79,6 +89,7 @@ def register_routes(app):
             mqtt_service.apply_mode_side_effects(new_mode)
         return jsonify(_state_payload())
 
+    # Katbeddel darajat l-7arara dyal l-chauffage (temp_low o temp_high)
     @app.route('/settings', methods=['POST'])
     @login_required
     def settings():
@@ -87,6 +98,7 @@ def register_routes(app):
             high = float(request.form['temp_high'].replace(',', '.'))
         except (KeyError, ValueError):
             return jsonify({'ok': False, 'error': 'Seuils invalides : utilisez 5 à 35°C, avec au moins 0,5°C d’écart.'}), 400
+        # Kanverifiw wach l-ar9am mabin 5 o 35 o binathom 0.5°C 3la l-aqal
         if not (math.isfinite(low) and math.isfinite(high) and 5 <= low < high <= 35 and high - low >= 0.5):
             return jsonify({'ok': False, 'error': 'Seuils invalides : utilisez 5 à 35°C, avec au moins 0,5°C d’écart.'}), 400
         current = db.get_settings()
@@ -101,6 +113,7 @@ def register_routes(app):
             db.save_event(f'Seuils chauffage modifiés ({low}°C - {high}°C)')
         return jsonify(_state_payload())
 
+    # Route bach ndiro simulation (test) dyal 7araka wla bab
     @app.route('/simulate/<kind>', methods=['POST'])
     @login_required
     def simulate(kind):
