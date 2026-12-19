@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏠 HomeIQ — Smart Home IoT Platform
+#  HomeIQ — Smart Home IoT Platform
 
 **A containerized IoT platform for real-time smart home simulation, rule-based automation, and web supervision.**
 
@@ -22,7 +22,7 @@
 
 ---
 
-## 📌 Overview
+##  Overview
 
 **HomeIQ** models an end-to-end Cloud/IoT smart home stack, fully orchestrated with **Docker Compose**:
 
@@ -33,7 +33,7 @@
 
 ---
 
-## 🎬 Video Demos
+##  Video Demos
 
 ### 1. Node-RED — Automation Flows & Bidirectional Sync
 
@@ -49,7 +49,7 @@ https://github.com/user-attachments/assets/5154910a-f2c0-4fcd-b90d-dcf01080e7fe
 
 ---
 
-## 🏗 System Architecture
+##  System Architecture
 
 ```mermaid
 flowchart LR
@@ -156,7 +156,7 @@ All messages use **QoS 1** with UTC ISO-8601 timestamped **JSON** payloads.
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 HomeIQ/
@@ -199,7 +199,7 @@ HomeIQ/
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### 1. Prerequisites
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Engine + Docker Compose v2)
@@ -236,7 +236,7 @@ docker compose ps
 
 ---
 
-## 🧪 Demo Scenarios
+##  Demo Scenarios
 
 ### Via the Web Dashboard (`http://localhost:8081`)
 1. **Verify Live Sync:** Log in with `OWNER_USER` / `OWNER_PASS` and confirm the **MQTT connecté** badge and all 5 devices show `online`.
@@ -271,7 +271,7 @@ docker compose stop simulator
 
 ---
 
-## 🛑 Stopping & Cleanup
+##  Stopping & Cleanup
 
 ```bash
 # Stop all containers (preserves SQLite database and Mosquitto persistence)
