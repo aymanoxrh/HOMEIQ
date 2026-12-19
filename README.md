@@ -35,52 +35,17 @@
 
 ## 🎬 Video Demos
 
-> **GitHub Tip:** Drag and drop your `.mp4` recordings directly into the GitHub editor to generate native video embeds (`https://github.com/user-attachments/assets/...`), then replace the placeholders below.
+### 1. Node-RED — Automation Flows & Bidirectional Sync
 
-### 1. Web Dashboard — Live Supervision & Control
-<!-- Replace with your GitHub video link for the Dashboard demo -->
-> 🎥 **[VIDEO 1 — HomeIQ Dashboard]**
->
-> *Highlights:* Owner login, live climate telemetry (Temperature, Humidity, CO₂ + Avg/Min/Max stats), `Desired` vs. `Reported` state badges, manual actuator controls, **Auto-Close 10s** door toggle, and live **`INTRUSION`** security alert banner in Absence mode.
->
-> ```text
+*Highlights:* Walkthrough of the 6 flow groups, heating hysteresis (with automatic `-3°C` setback in Absence mode), motion-triggered lighting, environmental threshold alerts, and instant bidirectional sync between Node-RED and the Dashboard.
+
+https://github.com/user-attachments/assets/cdee8c3a-5adf-4227-a6cc-68b835f1b6dd
+
+### 2. IoT Simulator & MQTT CLI Testing (LWT)
+
+*Highlights:* Real-time sensor/actuator logs, manual MQTT commands via `mosquitto_pub`, live alert monitoring via `mosquitto_sub`, and instant `online` → `offline` LWT transitions when stopping the simulator container.
+
 https://github.com/user-attachments/assets/5154910a-f2c0-4fcd-b90d-dcf01080e7fe
-> ```
-
-### 2. Node-RED — Automation Flows & Bidirectional Sync
-<!-- Replace with your GitHub video link for the Node-RED demo -->
-> 🎥 **[VIDEO 2 — Node-RED Flows]**
->
-> *Highlights:* Walkthrough of the 6 flow groups, heating hysteresis (with automatic `-3°C` setback in Absence mode), motion-triggered lighting, environmental threshold alerts, and instant bidirectional sync between Node-RED and the Dashboard.
->
-> ```text
-[https://github.com/user-attachments/assets/cdee8c3a-5adf-4227-a6cc-68b835f1b6dd](https://github.com/user-attachments/assets/cdee8c3a-5adf-4227-a6cc-68b835f1b6dd)
-> ```
-
-### 3. IoT Simulator & MQTT CLI Testing (LWT)
-<!-- Replace with your GitHub video link for the Simulator / Terminal demo -->
-> 🎥 **[VIDEO 3 — Python Simulator & MQTT CLI]**
->
-> *Highlights:* Real-time sensor/actuator logs, manual MQTT commands via `mosquitto_pub`, live alert monitoring via `mosquitto_sub`, and instant `online` → `offline` LWT transitions when stopping the simulator container.
->
-> ```text
-> [ Paste GitHub video link or GIF here: ./docs/demo-simulator-cli.mp4 ]
-> ```
-
-<details>
-<summary><b>4. Full End-to-End Walkthrough (Split-Screen Dashboard + Node-RED + Docker Logs)</b></summary>
-<br>
-
-<!-- Optional split-screen demo video -->
-> 🎥 **[VIDEO 4 — End-to-End Walkthrough]**
->
-> *Highlights:* Side-by-side view of the Web Dashboard, Node-RED editor, and container logs reacting in real time to MQTT events.
->
-> ```text
-> [ Paste GitHub video link here: ./docs/demo-e2e.mp4 ]
-> ```
-
-</details>
 
 ---
 
@@ -128,27 +93,27 @@ flowchart LR
 
 ---
 
-## ⚙️ Automation Rules (Node-RED)
+## 🔧 Automation Rules (Node-RED)
 
 The flows in [`NodeRed/data/flows.json`](NodeRed/data/flows.json) are organized into **6 functional groups**:
 
 1. **Heating Hysteresis & Environmental Alerts**
-   * **Hysteresis:** turns `heating_room` `ON` when $T < T_{\text{low}}$ and `OFF` when $T > T_{\text{high}}$ (defaults: `19°C` – `21°C`).
-   * **Energy Saving:** in `absence` mode, effective low/high thresholds automatically drop by **`-3°C`**.
-   * **Threshold Alerts (5-min cooldown):** triggers on `temperature > 30°C` (`critical`), `humidity > 75%` (`warning`), and `co2 > 1000 ppm` (`warning`).
+   - **Hysteresis:** turns `heating_room` `ON` when $T < T_{\text{low}}$ and `OFF` when $T > T_{\text{high}}$ (defaults: `19°C` – `21°C`).
+   - **Energy Saving:** in `absence` mode, effective low/high thresholds automatically drop by **`-3°C`**.
+   - **Threshold Alerts (5-min cooldown):** triggers on `temperature > 30°C` (`critical`), `humidity > 75%` (`warning`), and `co2 > 1000 ppm` (`warning`).
 2. **Motion-Activated Lighting**
-   * In `presence` mode, corridor motion (`mvt_couloir`) turns `room_light` `ON` and turns it back `OFF` once presence clears.
-   * In `absence` mode, motion events are ignored to prevent false triggers.
+   - In `presence` mode, corridor motion (`mvt_couloir`) turns `room_light` `ON` and turns it back `OFF` once presence clears.
+   - In `absence` mode, motion events are ignored to prevent false triggers.
 3. **Entry Door Security**
-   * In `presence` mode: door openings emit an `info` event.
-   * In `absence` mode: door openings immediately fire a `critical` alert (**`INTRUSION: porte ouverte en mode absence!`**) and display the red alert banner on the Dashboard.
-   * Supports **Auto-Close 10s** on the simulator, toggleable from both the Dashboard and Node-RED.
+   - In `presence` mode: door openings emit an `info` event.
+   - In `absence` mode: door openings immediately fire a `critical` alert (**`INTRUSION: porte ouverte en mode absence!`**) and display the red alert banner on the Dashboard.
+   - Supports **Auto-Close 10s** on the simulator, toggleable from both the Dashboard and Node-RED.
 4. **Device Health / LWT Monitoring**
-   * Subscribes to `homeiq/+/+/status` to track real-time `online` / `offline` state across all 5 devices.
+   - Subscribes to `homeiq/+/+/status` to track real-time `online` / `offline` state across all 5 devices.
 5. **Bidirectional Configuration Sync**
-   * Mode (`presence`/`absence`) and heating thresholds (`temp_low`/`temp_high`) changed from either the Dashboard or Node-RED are published as retained messages on `homeiq/platform/#` to keep both sides in sync.
+   - Mode (`presence`/`absence`) and heating thresholds (`temp_low`/`temp_high`) changed from either the Dashboard or Node-RED are published as retained messages on `homeiq/platform/#` to keep both sides in sync.
 6. **Actuator State Memory**
-   * Listens to `homeiq/room/+/state` and `homeiq/entree/door/set` to keep Node-RED's internal flow context aligned with actual device states.
+   - Listens to `homeiq/room/+/state` and `homeiq/entree/door/set` to keep Node-RED's internal flow context aligned with actual device states.
 
 ---
 
@@ -237,7 +202,7 @@ HomeIQ/
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-* [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Engine + Docker Compose v2)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Docker Engine + Docker Compose v2)
 
 ### 2. Configure Environment Variables
 Create a `.env` file in the repository root:
@@ -249,14 +214,14 @@ OWNER_USER=admin
 OWNER_PASS=change_this_dashboard_password
 ```
 
-> **Note:** `dashboard/config.py` also supports an optional `SECRET_KEY` environment variable if you pass it to the `dashboard` service in `docker-compose.yml`.
+> **Note:** `dashboard/config.py` also supports an optional `SECRET_KEY` environment variable if passed to the `dashboard` service in `docker-compose.yml`.
 
 ### 3. Build & Start the Stack
 ```bash
 docker compose up --build -d
 ```
 
-Verify that all 4 containers are up:
+Verify that all 4 containers are running:
 ```bash
 docker compose ps
 ```
